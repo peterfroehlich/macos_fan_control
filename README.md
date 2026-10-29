@@ -4,6 +4,8 @@ Native macOS menu bar control of two external 12V four-pin PWM fans through a Ra
 
 Choose a circuit before flashing:
 
+[View all circuit schematics](docs/circuits/README.md) · [Download the complete schematic PDF](docs/circuits/all-circuits.pdf)
+
 | Circuit | Wiring | Behavior at 0% / loss of USB |
 | --- | --- | --- |
 | [Simple, no 12V cutoff](docs/hardware-simple.md) | Two PWM transistors and two tach inputs; fans always receive 12V | 0% depends on the fan. Removing USB can make fans run at full speed. |

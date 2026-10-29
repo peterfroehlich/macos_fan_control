@@ -32,22 +32,28 @@ Verify the transistor's E/B/C lead order against its specific manufacturer/packa
 
 Tie Pico GND (physical pin 38) to PSU negative. Give each fan a separate motor-current return to the PSU/common junction; do not route motor current through the Pico or a thin logic-ground lead. The ground connection also carries PWM/tach signal currents; it is not restricted to microamps.
 
-Repeat this signal circuit once per fan:
+### Power and ground — both fans
 
-```text
-Pico GP2/GP4 ── 2.2kΩ ──┬── base, NPN
-                        │       collector ── fan pin 4, PWM
-                      100kΩ     emitter ──── common GND
-                        │
-                       GND
+![Simple circuit power distribution, input fuse, decoupling capacitors, and shared ground](circuits/simple-power.png)
 
-Pico 3V3 OUT ── 10kΩ ──┬── fan pin 3, TACH
-                       └── 1kΩ ── Pico GP3/GP5
+[Zoomable SVG](circuits/simple-power.svg) · [Print PDF](circuits/simple-power.pdf)
 
-Fused PSU +12V ──────────── fan pin 2
-PSU GND ────────────────── fan pin 1
-          └─────────────── Pico GND
-```
+### Fan 1 — PWM and tach
+
+![Fan 1 PWM transistor driver on GP2 and tachometer input on GP3](circuits/fan-1-signals.png)
+
+[Zoomable SVG](circuits/fan-1-signals.svg) · [Print PDF](circuits/fan-1-signals.pdf)
+
+### Fan 2 — PWM and tach
+
+![Fan 2 PWM transistor driver on GP4 and tachometer input on GP5](circuits/fan-2-signals.png)
+
+[Zoomable SVG](circuits/fan-2-signals.svg) · [Print PDF](circuits/fan-2-signals.pdf)
+
+Filled dots mark electrical junctions; open circles mark wire terminals. All GND symbols refer to the same common ground. Transistor terminal labels B/C/E are electrical identities, not the package's physical lead order. The two signal sheets also apply to the switched circuit.
+
+[Download all five schematic sheets as one PDF](circuits/all-circuits.pdf).
+
 
 The fan supplies its PWM pull-up. Do not add a 12V or 5V pull-up to a Pico GPIO. The transistor isolates the PWM GPIO from that fan-side voltage. It inverts the signal, so firmware writes `255 - requestedDuty` at 25kHz. At requested 100%, the transistor is off and the fan's PWM pin stays high; at 0%, it holds the PWM pin low.
 

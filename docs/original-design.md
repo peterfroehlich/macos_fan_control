@@ -1,5 +1,7 @@
 # MacBook Pro USB-C Dual 4-Pin PWM Fan Controller & macOS Menu Bar App
 
+> Historical input: wiring and code below are superseded by the current source and wiring guides. The illegible ASCII schematic has been replaced with links to the corrected drawings.
+
 Complete hardware, firmware, and native macOS Menu Bar application (`NSStatusItem` + SwiftUI) to drive **two external 4-pin PWM fans** over USB-C based on your MacBook Pro's internal SMC fan speeds and CPU/GPU temperatures.
 
 ---
@@ -42,35 +44,7 @@ Complete hardware, firmware, and native macOS Menu Bar application (`NSStatusIte
 
 ### Circuit Schematic
 
-```text
-MacBook Pro (USB-C)                                           Dedicated 12V Power Supply
-  │                                                             │                    │
-  ╠═══ VBUS (5V: powers Pico only) ══╗                          ╠══ +12V ══╦═════════╬════════════════════════════╗
-  ╠═══ D+ / D- (USB CDC Serial) ══╗  ║                          ║          ║   ┌───┐ ║                            ║
-  ╚═══ GND ════════════════════╦══╬══╬══════════════════════════╩══ GND ═══╬═══╣ C ╠═╬═╦═══════════════════════╗  ║
-                               ║  ║  ║        (STAR GROUND JUNCTION)       ║   └───┘ ║ ║  C = 100µF-470µF 25V  ║  ║
-                        ┌──────╨──╨──╨───────────┐                         ║         ║ ║                       ║  ║
-                        │      USB Port          │                         ║         ║ ║   ┌────────────────┐  ║  ║
-                        │   Raspberry Pi Pico    │                         ║         ╚═╬═══► Pin 2 (+12V)   │  ║  ║
-                        │       (RP2040)         │                         ║           ╠═══► Pin 1 (GND)    │  ║  ║
-                        │                        │                         ║           ║   │                │  ║  ║
-                        │  Pin 36 (3V3 OUT) ─────┼───┬───[10kΩ]───┐        ║           ║   │  12V 4-Pin PWM │  ║  ║
-                        │                        │   │            │        ║           ║   │  FAN 1         │  ║  ║
-                        │  Pin 4  (GP2 - PWM1) ──┼───┼───[1kΩ]────┼────────╫───────────╫───► Pin 4 (PWM)    │  ║  ║
-                        │  Pin 5  (GP3 - TACH1) ─┼───┼───[1kΩ]────┴────────╫───────────╫───◄ Pin 3 (TACH)   │  ║  ║
-                        │                        │   │                     ║           ║   └────────────────┘  ║  ║
-                        │                        │   └───[10kΩ]───┐        ║           ║                       ║  ║
-                        │                        │                │        ║           ║   ┌────────────────┐  ║  ║
-                        │  Pin 6  (GP4 - PWM2) ──┼───────[1kΩ]────┼────────╫───────────╫───► Pin 4 (PWM)    │  ║  ║
-                        │  Pin 7  (GP5 - TACH2) ─┼───────[1kΩ]────┴────────╫───────────╫───◄ Pin 3 (TACH)   │  ║  ║
-                        │                        │                         ║           ║   │                │  ║  ║
-                        │  Pin 9  (GP6 - EN)    ─┼──► (Opt. 12V Switch)    ║           ║   │  12V 4-Pin PWM │  ║  ║
-                        │  Pin 38 (GND)         ─┼─────────────────────────╜           ║   │  FAN 2         │  ║  ║
-                        └────────────────────────┘                                     ║   │                │  ║  ║
-                                                                                       ╚═══► Pin 1 (GND)    ├──╝  ║
-                                                                                           ► Pin 2 (+12V)   ├─────╝
-                                                                                           └────────────────┘
-```
+The original ASCII drawing has been retired. Use the corrected [simple circuit schematics](hardware-simple.md) or [switched circuit schematics](hardware.md), or download the [complete schematic PDF](circuits/all-circuits.pdf). The historical wiring table above describes the superseded design, not the current implementation.
 
 ---
 

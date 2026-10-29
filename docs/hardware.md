@@ -11,24 +11,22 @@ Start with all PWM, tach, USB, and ground connections from the [simple circuit](
 
 A discrete implementation uses a P-channel MOSFET and a separate NPN gate driver:
 
-```text
-Fused +12V ───────────── source, P-channel MOSFET
-             │                  drain ───────── fan pin 2, +12V
-            100kΩ
-             │
-             ├───────── gate
-             │
-             1kΩ
-             │
-             collector, NPN
-             emitter ───────────────────────── common GND
+### Fan 1 cutoff — GP6
 
-GP6/GP7 ── 10kΩ ──┬── base, NPN
-                   │
-                 100kΩ
-                   │
-                  GND
-```
+![Fan 1 default-off P-channel MOSFET power switch controlled by GP6](circuits/fan-1-cutoff.png)
+
+[Zoomable SVG](circuits/fan-1-cutoff.svg) · [Print PDF](circuits/fan-1-cutoff.pdf)
+
+### Fan 2 cutoff — GP7
+
+![Fan 2 default-off P-channel MOSFET power switch controlled by GP7](circuits/fan-2-cutoff.png)
+
+[Zoomable SVG](circuits/fan-2-cutoff.svg) · [Print PDF](circuits/fan-2-cutoff.pdf)
+
+Use the [power distribution and signal sheets](hardware-simple.md#power-and-ground--both-fans) for the remaining wiring. In the power sheet, route each fan's +12V branch through its own cutoff instead of connecting it directly. All ground connections stay unchanged.
+
+[Download all five schematic sheets as one PDF](circuits/all-circuits.pdf).
+
 
 Use a P-channel MOSFET rated for at least 30V drain-source, at least ±20V gate-source, and the actual fan startup current. Its on-resistance must be specified at approximately -10V gate drive and low enough for acceptable heating. Check the selected device's source/drain/body-diode orientation and pinout: the source goes to the supply. This circuit is for a regulated 12V system, not 24V. Verify supply transient limits against the chosen MOSFET; add an appropriately selected clamp if needed.
 
