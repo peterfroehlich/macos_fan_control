@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="645.5436pt" height="705.458pt" viewBox="0 0 645.5436 705.458" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-10-29T21:38:39.167331</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 705.458
+L 645.5436 705.458
+L 645.5436 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 57.564 283.114
+L 104.364 283.114
+L 104.364 271.414
+L 151.164 271.414
+L 151.164 294.814
+L 104.364 294.814
+L 104.364 283.114
+M 151.164 283.114
+L 197.964 283.114
+" clip-path="url(#p9b41b28e2d)" style="fill: none; stroke: #192b3c; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 197.964 283.114
+L 373.464 283.114
+L 548.964 283.114
+" clip-path="url(#p9b41b28e2d)" style="fill: none; stroke: #192b3c; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 338.364 283.114
+L 338.364 250.354
+L 326.664 250.354
+L 326.664 203.554
+L 350.064 203.554
+L 350.064 250.354
+L 338.364 250.354
+M 338.364 203.554
+L 338.364 170.794
+" clip-path="url(#p9b41b28e2d)" style="fill: none; stroke: #192b3c; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 57.564 591.994
+L 104.364 591.994
+L 104.364 580.294
+L 151.164 580.294
+L 151.164 603.694
+L 104.364 603.694
+L 104.364 591.994
+M 151.164 591.994
+L 197.964 591.994
+" clip-path="url(#p9b41b28e2d)" style="fill: none; stroke: #192b3c; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 197.964 591.994
+L 373.464 591.994
+L 548.964 591.994
+" clip-path="url(#p9b41b28e2d)" style="fill: none; stroke: #192b3c; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 338.364 591.994
+L 338.364 559.234
+L 326.664 559.234
+L 326.664 512.434
+L 350.064 512.434
+L 350.064 559.234
+L 338.364 559.234
+M 338.364 512.434
+L 338.364 479.674
+" clip-path="url(#p9b41b28e2d)" style="fill: none; stroke: #192b3c; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 23px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #192b3c" x="15.444" y="27.380563" transform="rotate(-0 15.444 27.380563)">Both fans · separate tachometer inputs</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #465569" x="15.444" y="57.657125" transform="rotate(-0 15.444 57.657125)">Two RPM measurements. Never join fan pin 3 outputs together.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 16px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #17669a" x="15.444" y="185.97775" transform="rotate(-0 15.444 185.97775)">FAN 1 TACH</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #192b3c" transform="translate(71.604 311.371812)">Pico GP3</text>
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #192b3c" transform="translate(71.604 326.724938)">physical pin 5</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #192b3c" x="132.444" y="256.812672" transform="rotate(-0 132.444 256.812672)">1 kΩ</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #192b3c" x="361.764" y="228.611813" transform="rotate(-0 361.764 228.611813)">10 kΩ</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #192b3c" x="333.684" y="142.724938" transform="rotate(-0 333.684 142.724938)">Pico 3V3 OUT · physical pin 36</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #192b3c" x="534.924" y="257.384937" transform="rotate(-0 534.924 257.384937)">Fan 1 pin 3 · TACH</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 16px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #17669a" x="6.084" y="494.85775" transform="rotate(-0 6.084 494.85775)">FAN 2 TACH</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #192b3c" transform="translate(62.244 620.251812)">Pico GP5</text>
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #192b3c" transform="translate(62.244 635.604938)">physical pin 7</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #192b3c" x="132.444" y="565.692672" transform="rotate(-0 132.444 565.692672)">1 kΩ</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #192b3c" x="361.764" y="537.491813" transform="rotate(-0 361.764 537.491813)">10 kΩ</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #192b3c" x="333.684" y="451.604938" transform="rotate(-0 333.684 451.604938)">Pico 3V3 OUT · physical pin 36</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 17px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: end; fill: #192b3c" x="534.924" y="566.264937" transform="rotate(-0 534.924 566.264937)">Fan 2 pin 3 · TACH</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #192b3c" x="6.084" y="694.137125" transform="rotate(-0 6.084 694.137125)">Each fan has its own 10 kΩ pull-up to 3.3 V and its own 1 kΩ series resistor.</text>
+   </g>
+   <g id="patch_2">
+    <path d="M 57.564 286.624
+C 58.494863 286.624 59.387725 286.254164 60.045945 285.595945
+C 60.704164 284.937725 61.074 284.044863 61.074 283.114
+C 61.074 282.183137 60.704164 281.290275 60.045945 280.632055
+C 59.387725 279.973836 58.494863 279.604 57.564 279.604
+C 56.633137 279.604 55.740275 279.973836 55.082055 280.632055
+C 54.423836 281.290275 54.054 282.183137 54.054 283.114
+C 54.054 284.044863 54.423836 284.937725 55.082055 285.595945
+C 55.740275 286.254164 56.633137 286.624 57.564 286.624
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #ffffff; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 338.364 286.156
+C 339.170748 286.156 339.944562 285.835476 340.515019 285.265019
+C 341.085476 284.694562 341.406 283.920748 341.406 283.114
+C 341.406 282.307252 341.085476 281.533438 340.515019 280.962981
+C 339.944562 280.392524 339.170748 280.072 338.364 280.072
+C 337.557252 280.072 336.783438 280.392524 336.212981 280.962981
+C 335.642524 281.533438 335.322 282.307252 335.322 283.114
+C 335.322 283.920748 335.642524 284.694562 336.212981 285.265019
+C 336.783438 285.835476 337.557252 286.156 338.364 286.156
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #192b3c; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 338.364 174.304
+C 339.294863 174.304 340.187725 173.934164 340.845945 173.275945
+C 341.504164 172.617725 341.874 171.724863 341.874 170.794
+C 341.874 169.863137 341.504164 168.970275 340.845945 168.312055
+C 340.187725 167.653836 339.294863 167.284 338.364 167.284
+C 337.433137 167.284 336.540275 167.653836 335.882055 168.312055
+C 335.223836 168.970275 334.854 169.863137 334.854 170.794
+C 334.854 171.724863 335.223836 172.617725 335.882055 173.275945
+C 336.540275 173.934164 337.433137 174.304 338.364 174.304
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #ffffff; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 548.964 286.624
+C 549.894863 286.624 550.787725 286.254164 551.445945 285.595945
+C 552.104164 284.937725 552.474 284.044863 552.474 283.114
+C 552.474 282.183137 552.104164 281.290275 551.445945 280.632055
+C 550.787725 279.973836 549.894863 279.604 548.964 279.604
+C 548.033137 279.604 547.140275 279.973836 546.482055 280.632055
+C 545.823836 281.290275 545.454 282.183137 545.454 283.114
+C 545.454 284.044863 545.823836 284.937725 546.482055 285.595945
+C 547.140275 286.254164 548.033137 286.624 548.964 286.624
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #ffffff; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 57.564 595.504
+C 58.494863 595.504 59.387725 595.134164 60.045945 594.475945
+C 60.704164 593.817725 61.074 592.924863 61.074 591.994
+C 61.074 591.063137 60.704164 590.170275 60.045945 589.512055
+C 59.387725 588.853836 58.494863 588.484 57.564 588.484
+C 56.633137 588.484 55.740275 588.853836 55.082055 589.512055
+C 54.423836 590.170275 54.054 591.063137 54.054 591.994
+C 54.054 592.924863 54.423836 593.817725 55.082055 594.475945
+C 55.740275 595.134164 56.633137 595.504 57.564 595.504
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #ffffff; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 338.364 595.036
+C 339.170748 595.036 339.944562 594.715476 340.515019 594.145019
+C 341.085476 593.574562 341.406 592.800748 341.406 591.994
+C 341.406 591.187252 341.085476 590.413438 340.515019 589.842981
+C 339.944562 589.272524 339.170748 588.952 338.364 588.952
+C 337.557252 588.952 336.783438 589.272524 336.212981 589.842981
+C 335.642524 590.413438 335.322 591.187252 335.322 591.994
+C 335.322 592.800748 335.642524 593.574562 336.212981 594.145019
+C 336.783438 594.715476 337.557252 595.036 338.364 595.036
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #192b3c; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 338.364 483.184
+C 339.294863 483.184 340.187725 482.814164 340.845945 482.155945
+C 341.504164 481.497725 341.874 480.604863 341.874 479.674
+C 341.874 478.743137 341.504164 477.850275 340.845945 477.192055
+C 340.187725 476.533836 339.294863 476.164 338.364 476.164
+C 337.433137 476.164 336.540275 476.533836 335.882055 477.192055
+C 335.223836 477.850275 334.854 478.743137 334.854 479.674
+C 334.854 480.604863 335.223836 481.497725 335.882055 482.155945
+C 336.540275 482.814164 337.433137 483.184 338.364 483.184
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #ffffff; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 548.964 595.504
+C 549.894863 595.504 550.787725 595.134164 551.445945 594.475945
+C 552.104164 593.817725 552.474 592.924863 552.474 591.994
+C 552.474 591.063137 552.104164 590.170275 551.445945 589.512055
+C 550.787725 588.853836 549.894863 588.484 548.964 588.484
+C 548.033137 588.484 547.140275 588.853836 546.482055 589.512055
+C 545.823836 590.170275 545.454 591.063137 545.454 591.994
+C 545.454 592.924863 545.823836 593.817725 546.482055 594.475945
+C 547.140275 595.134164 548.033137 595.504 548.964 595.504
+z
+" clip-path="url(#p9b41b28e2d)" style="fill: #ffffff; stroke: #192b3c; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9b41b28e2d">
+   <rect x="0" y="-0" width="645.5436" height="705.458"/>
+  </clipPath>
+ </defs>
+</svg>

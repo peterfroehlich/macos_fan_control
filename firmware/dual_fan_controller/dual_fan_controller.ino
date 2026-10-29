@@ -4,12 +4,14 @@
 #include "Controller.h"
 
 // Set to 0 for docs/hardware-simple.md (no 12V cutoff).
-#ifndef FAN_POWER_SWITCHES
-#define FAN_POWER_SWITCHES 1
+#ifndef FAN_POWER_CUTOFF
+#define FAN_POWER_CUTOFF 1
 #endif
-// Both variants require the inverted transistor PWM drivers in the wiring guide.
-constexpr uint8_t pwmPins[] = {2, 4}, tachPins[] = {3, 5}, enablePins[] = {6, 7};
+static_assert(FAN_POWER_CUTOFF == 0 || FAN_POWER_CUTOFF == 1, "Cutoff must be 0 or 1");
+// One transistor drives both PWM pins. One optional cutoff powers both fans.
+constexpr uint8_t pwmPin = 2, enablePin = 6, tachPins[] = {3, 5};
 volatile uint32_t pulses[2] = {}, lastEdge[2] = {};
+uint32_t observedEdge[2] = {};
 fan::Controller controller;
 fan::Lines lines;
 char deviceID[2 * PICO_UNIQUE_BOARD_ID_SIZE_BYTES + 1];
@@ -29,11 +31,11 @@ void sendLine(const char *line) {
     if (Serial && Serial.availableForWrite() >= int(length)) Serial.write((const uint8_t *)line, length);
 }
 void setup() {
-    for (int i = 0; i < 2; ++i) {
-#if FAN_POWER_SWITCHES
-        digitalWrite(enablePins[i], LOW); pinMode(enablePins[i], OUTPUT);
+#if FAN_POWER_CUTOFF
+    digitalWrite(enablePin, LOW); pinMode(enablePin, OUTPUT);
 #endif
-        digitalWrite(pwmPins[i], HIGH); pinMode(pwmPins[i], OUTPUT);
+    digitalWrite(pwmPin, HIGH); pinMode(pwmPin, OUTPUT);
+    for (int i = 0; i < 2; ++i) {
         pinMode(tachPins[i], INPUT); // External 10k pull-ups to 3V3.
     }
     analogWriteFreq(25000); analogWriteRange(255);
@@ -52,30 +54,28 @@ void loop() {
     for (unsigned budget = 0; budget < 64 && Serial.available(); ++budget) {
         if (lines.feed(char(Serial.read()), command) && controller.accept(command, now) && command.hello) {
             char reply[64];
-            snprintf(reply, sizeof(reply), "ID:MacFanController,1,%s,%u\n", deviceID, FAN_POWER_SWITCHES ? 1 : 0);
+            snprintf(reply, sizeof(reply), "ID:MacFanController,2,%s,%u\n", deviceID, FAN_POWER_CUTOFF ? 1 : 0);
             sendLine(reply);
         }
     }
     // Observe motion continuously, independently of the telemetry interval.
     noInterrupts();
     uint32_t edges[2] = {lastEdge[0], lastEdge[1]};
-    uint32_t counts[2] = {pulses[0], pulses[1]};
     interrupts();
     for (int i = 0; i < 2; ++i)
-        if (controller.channels[i].enabled && counts[i] && uint32_t(micros() - edges[i]) < 1000000)
-            controller.channels[i].motion = now;
+        if (edges[i] != observedEdge[i]) {
+            controller.observeMotion(i, now);
+            observedEdge[i] = edges[i];
+        }
     controller.update(now, bool(Serial));
-    for (int i = 0; i < 2; ++i) {
-        auto &channel = controller.channels[i];
-        // Set PWM before enabling fan power; remove power immediately on stop/fault.
-#if FAN_POWER_SWITCHES
-        if (!channel.enabled) digitalWrite(enablePins[i], LOW);
+    // Set PWM before enabling shared power; remove power immediately on stop.
+#if FAN_POWER_CUTOFF
+    if (!controller.output.enabled) digitalWrite(enablePin, LOW);
 #endif
-        analogWrite(pwmPins[i], 255 - channel.applied); // Common-emitter driver inverts.
-#if FAN_POWER_SWITCHES
-        if (channel.enabled) digitalWrite(enablePins[i], HIGH);
+    analogWrite(pwmPin, 255 - controller.output.applied); // Common-emitter driver inverts.
+#if FAN_POWER_CUTOFF
+    if (controller.output.enabled) digitalWrite(enablePin, HIGH);
 #endif
-    }
     uint32_t elapsed = now - lastTelemetry;
     if (elapsed >= 1000) {
         noInterrupts();
@@ -84,9 +84,9 @@ void loop() {
         lastTelemetry = now;
         char reply[96];
         uint32_t rpm1 = fan::rpm(first, elapsed), rpm2 = fan::rpm(second, elapsed);
-        snprintf(reply, sizeof(reply), "STAT:%lu,%lu,%lu,%u,%u,%u\n",
+        snprintf(reply, sizeof(reply), "STAT:%lu,%lu,%lu,%u,%u\n",
             (unsigned long)controller.sequence, (unsigned long)rpm1, (unsigned long)rpm2,
-            controller.channels[0].applied, controller.channels[1].applied,
+            controller.output.applied,
             controller.faults() | (watchdogReset ? 8 : 0));
         sendLine(reply);
     }

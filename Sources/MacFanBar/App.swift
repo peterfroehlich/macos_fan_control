@@ -21,7 +21,7 @@ final class FanViewModel: ObservableObject {
                 self.snapshot = snapshot
                 if self.settings.rememberedDevice == nil, let id = snapshot.deviceID { self.settings.rememberedDevice = id }
                 let temperature = snapshot.sensors.cpu.map { String(format: "%.0f°C", $0) } ?? "—°C"
-                let output = snapshot.online ? "\(Int((Double(snapshot.telemetry?.pwm1 ?? 0) / 255 * 100).rounded()))%" : "—"
+                let output = snapshot.online ? "\(Int((Double(snapshot.telemetry?.pwm ?? 0) / 255 * 100).rounded()))%" : "—"
                 self.statusChanged?("\(temperature) | \(output)")
             }
         }
@@ -68,22 +68,24 @@ struct FanPopover: View {
             Text("Internal fan demand: \(metric(model.snapshot.sensors.fanDemand.map { $0 * 100 }, suffix: "%"))")
                 .font(.caption).foregroundStyle(.secondary)
             Divider()
+            HStack {
+                Text("Both fans · target \(percent(model.snapshot.target.pwm))%")
+                Spacer()
+                Text(model.snapshot.telemetry.map { "Applied \(percent($0.pwm))%" } ?? "Applied —")
+            }.font(.caption).monospacedDigit()
             ForEach(0..<2) { index in
                 HStack {
                     Text("External \(index + 1)")
                     Spacer()
-                    let target = index == 0 ? model.snapshot.target.first : model.snapshot.target.second
-                    Text("Target \(percent(target))%")
                     if let report = model.snapshot.telemetry, model.snapshot.online {
-                        let applied = index == 0 ? report.pwm1 : report.pwm2
-                        Text("· \(percent(applied))% · \(index == 0 ? report.rpm1 : report.rpm2) RPM")
-                    } else { Text("· Applied — · RPM —") }
+                        Text("\(index == 0 ? report.rpm1 : report.rpm2) RPM")
+                    } else { Text("RPM —") }
                 }.font(.caption).monospacedDigit()
             }
             if (model.snapshot.telemetry?.faults ?? 0) & 8 != 0 {
                 Text("Controller recovered from a watchdog reset.").font(.caption).foregroundStyle(.orange)
             }
-            if model.snapshot.powerSwitches == false {
+            if model.snapshot.powerCutoff == false {
                 Text("PWM-only wiring: 0% may keep fans spinning. USB unplug may run them at full speed.")
                     .font(.caption).foregroundStyle(.orange)
             }
@@ -92,11 +94,9 @@ struct FanPopover: View {
                 ForEach(ControlMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             if model.settings.mode == .manual {
-                slider("Fan 1 PWM", value: $model.settings.manual1, range: 0...100, scale: 1)
-                slider("Fan 2 PWM", value: $model.settings.manual2, range: 0...100, scale: 1)
+                slider("Both fans PWM", value: $model.settings.manual, range: 0...100, scale: 1)
             } else {
-                slider("Fan 1 ratio", value: $model.settings.ratio1, range: 0...2, scale: 100)
-                slider("Fan 2 ratio", value: $model.settings.ratio2, range: 0...2, scale: 100)
+                slider("Both fans ratio", value: $model.settings.ratio, range: 0...2, scale: 100)
                 if model.settings.mode != .rpm {
                     Text("Verify the sensor keys on your Mac before using temperature control.")
                         .font(.caption).foregroundStyle(.secondary)

@@ -1,47 +1,35 @@
-# Circuit with independent 12V cutoffs
+# Shared 12V cutoff for both fans
 
-Start with all PWM, tach, USB, and ground connections from the [simple circuit](hardware-simple.md). Replace each fan's direct +12V connection with its own high-side switch. Flash `switched` firmware (`FAN_POWER_SWITCHES=1`, the checked-in default).
+Build the [shared PWM driver and two tach inputs](hardware-simple.md), then add **one** high-side power switch. Its output feeds pin 2 of **both fans in parallel**. This replaces both direct +12V wires; all grounds stay connected.
 
-| Channel | Enable GPIO | Pico physical pin |
-| --- | --- | --- |
-| Fan 1 power | GP6 | 9 |
-| Fan 2 power | GP7 | 10 |
+Flash `switched` firmware (`FAN_POWER_CUTOFF=1`, protocol 2). **GP6, physical pin 9**, controls the one shared switch. GP4 and GP7 are unused. Do not connect GPIO outputs together.
 
-## One switch per fan
+## One power circuit
 
-A discrete implementation uses a P-channel MOSFET and a separate NPN gate driver:
+![One GP6-controlled high-side MOSFET switches the 12V supply to both fans](circuits/shared-cutoff.png)
 
-### Fan 1 cutoff — GP6
+[Zoomable SVG](circuits/shared-cutoff.svg) · [Print PDF](circuits/shared-cutoff.pdf) · [All four sheets](circuits/all-circuits.pdf)
 
-![Fan 1 default-off P-channel MOSFET power switch controlled by GP6](circuits/fan-1-cutoff.png)
+Q2 is a P-channel MOSFET: source to fused 12V, drain to both fan pin 2 connections. Its gate has a 100kΩ resistor to source and a 1kΩ connection to Q3's collector. Q3 is a 2N3904 NPN: emitter to common ground, base from GP6 through 10kΩ, and 100kΩ from base to ground.
 
-[Zoomable SVG](circuits/fan-1-cutoff.svg) · [Print PDF](circuits/fan-1-cutoff.pdf)
+GP6 HIGH pulls Q2's gate low and powers both fans. With GP6 LOW, floating, or unpowered, the resistors return Q2 to off. The one switch carries the **combined motor current**; the PWM transistor Q1 carries only the small PWM signal current.
 
-### Fan 2 cutoff — GP7
+## Ratings and wiring
 
-![Fan 2 default-off P-channel MOSFET power switch controlled by GP7](circuits/fan-2-cutoff.png)
+For two stated 12V, 2W fans, nominal load is about 4W / 12V = 0.33A. The published Wonder Tornado models reach 0.4A combined running current. Allow additional margin for simultaneous startup and any downstream capacitance; startup current is not specified on the published [Scythe page](https://www.scytheus.com/wonder-tornado-120).
 
-[Zoomable SVG](circuits/fan-2-cutoff.svg) · [Print PDF](circuits/fan-2-cutoff.pdf)
+Select Q2 with at least 30V drain-source rating, at least ±20V gate-source rating, and sufficient continuous/pulsed current and thermal capacity for both fans together. A device capable of at least 2A continuous under the actual board conditions provides running-current margin; verify its startup capability rather than assuming that its headline current rating is sufficient. Its on-resistance must be specified around -10V gate drive. Check source/drain/body-diode orientation and actual package pinout.
 
-Use the [power distribution and signal sheets](hardware-simple.md#power-and-ground--both-fans) for the remaining wiring. In the power sheet, route each fan's +12V branch through its own cutoff instead of connecting it directly. All ground connections stay unchanged.
+This discrete gate circuit is for regulated 12V, not 24V. Check transients against the chosen device limits. Keep the main 100–470µF and 100nF capacitors on the **unswitched** 12V input. Additional downstream capacitance adds switch inrush. Size the fuse and wiring for the real startup current.
 
-[Download all five schematic sheets as one PDF](circuits/all-circuits.pdf).
+An integrated high-side load switch can replace Q2/Q3 if it accepts 12V and transients, supports 3.3V active-high enable, defaults off when the Pico is unpowered, and handles the combined fan load. A relay requires its own coil driver and flyback suppression.
 
+## Behavior
 
-Use a P-channel MOSFET rated for at least 30V drain-source, at least ±20V gate-source, and the actual fan startup current. Its on-resistance must be specified at approximately -10V gate drive and low enough for acceptable heating. Check the selected device's source/drain/body-diode orientation and pinout: the source goes to the supply. This circuit is for a regulated 12V system, not 24V. Verify supply transient limits against the chosen MOSFET; add an appropriately selected clamp if needed.
+- A nonzero shared command prepares PWM, then enables the one switch. Both fans receive the same startup boost and PWM duty.
+- A zero command removes both fans' power immediately; stop does not ramp. Mechanical coast-down still takes time.
+- Closing USB CDC, five-second host timeout, Pico reset, or loss of Pico power requests/removes shared power. The hardware pull-downs enforce off during reset and unplugging.
+- A latched tach/stall fault requests **100% PWM with power still enabled**, so the healthy fan continues cooling. Disable both fans to clear the latch. A shared switch cannot isolate one stalled fan.
+- Host timeout and disconnect still turn both off even if a stall fallback was active. A firmware hang can retain output until the two-second watchdog resets the Pico.
 
-The driver NPN can be a 2N3904 with its actual pinout checked. GP high pulls the PMOS gate down and enables fan power. With GP low, floating, or unpowered, the gate-source resistor turns it off. The 100kΩ NPN base pull-down ensures an unpowered Pico cannot enable the switch.
-
-An integrated high-side load switch can replace this circuit if it tolerates the 12V supply and transients, supports 3.3V active-high enable, defaults off with an unpowered host, and handles the fan's startup/inrush current. A relay coil must not be driven directly from GPIO; a relay needs its own driver and flyback suppression.
-
-Keep the main 100–470µF decoupling capacitor across the unswitched 12V input near the fan headers. Any additional capacitance after a switch contributes to inrush and must be included in switch/PSU sizing. Keep fan grounds permanently connected; switch +12V only.
-
-## Power behavior
-
-- Each fan's power is removed immediately for target zero, USB CDC disconnect, a latched stall on that channel, or heartbeat expiry. Startup boost/ramping applies only when running; stop does not ramp.
-- Removing USB power or resetting the Pico releases the enable GPIOs and the hardware pull-downs turn both switches off independently of firmware.
-- The watchdog covers firmware hangs by resetting the Pico after two seconds. An output stuck high before watchdog recovery can keep a fan powered during that interval.
-- Changing one fan's target to zero does not interrupt the other fan's power.
-- Removing power permits mechanical coast-down; “off” does not mean the rotor stops instantaneously.
-
-This is supplemental cooling equipment, not a safety-rated shutdown system. MOSFET shorts, wiring faults, and a failed PSU are outside the software timeout guarantee. Complete the [bench checks](validation.md).
+This replaces the earlier independent-cutoff design. Do not wire this version using the retired GP7 enable or GP4 PWM outputs. Complete the [bench checks](validation.md) before relying on the assembled circuit.

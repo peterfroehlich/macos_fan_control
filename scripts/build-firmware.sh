@@ -15,7 +15,7 @@ else
     set --
 fi
 "$cli" compile "$@" --fqbn rp2040:rp2040:rpipico \
-    --build-property "compiler.cpp.extra_flags=-DFAN_POWER_SWITCHES=$switches" \
+    --build-property "compiler.cpp.extra_flags=-DFAN_POWER_CUTOFF=$switches" \
     --build-path "$PWD/.build/firmware/$variant" \
     --output-dir "$PWD/dist/firmware/$variant" \
     firmware/dual_fan_controller

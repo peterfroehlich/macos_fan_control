@@ -13,7 +13,7 @@ struct Snapshot {
     var status = "Disconnected"
     var path = ""
     var deviceID: String? = nil
-    var powerSwitches: Bool? = nil
+    var powerCutoff: Bool? = nil
     var online = false
     var lastTelemetry: Double? = nil
 }
@@ -138,7 +138,7 @@ final class ControllerService {
             if time - lastProgress > 3 { disconnect("Controller acknowledgement timed out"); return }
             if time - lastCommand >= 1 && outgoing.isEmpty {
                 sequence &+= 1
-                outgoing = Array("SET:\(sequence),\(state.target.first),\(state.target.second)\n".utf8)
+                outgoing = Array("SET:\(sequence),\(state.target.pwm)\n".utf8)
                 pendingSequence = sequence; lastCommand = time
             }
         }
@@ -159,7 +159,7 @@ final class ControllerService {
                         reject("Different controller; waiting for remembered device"); return
                     }
                     verified = true; state.deviceID = identity.id
-                    state.powerSwitches = identity.powerSwitches
+                    state.powerCutoff = identity.powerCutoff
                     settings.rememberedDevice = identity.id
                     lastProgress = time; lastCommand = -.infinity
                     state.status = "Waiting for command acknowledgement"
@@ -169,7 +169,7 @@ final class ControllerService {
                     if acknowledged != telemetry.sequence { acknowledged = telemetry.sequence; lastProgress = time }
                     if telemetry.faults & 4 != 0 { disconnect("Controller heartbeat expired"); return }
                     state.telemetry = telemetry; state.lastTelemetry = time; state.online = true
-                    state.status = telemetry.faults & 3 == 0 ? "Connected" : "Fan stalled; set its target to 0 to reset"
+                    state.status = telemetry.faults & 3 == 0 ? "Connected" : "Tach/stall fault; both fans requested at 100%"
                 }
             }
         }
@@ -198,13 +198,13 @@ final class ControllerService {
         sequence = 0; acknowledged = nil; verified = false
         state.online = false; state.telemetry = nil; state.lastTelemetry = nil; state.deviceID = nil; state.path = ""
         state.status = reason; nextDiscovery = now + 1
-        state.powerSwitches = nil
+        state.powerCutoff = nil
     }
     private func stopAndClose(_ reason: String) {
         if fd >= 0 && verified {
             // Finish any partial frame before the stop frame. No blocking drain during sleep/quit.
             sequence &+= 1
-            outgoing.append(contentsOf: "SET:\(sequence),0,0\n".utf8)
+            outgoing.append(contentsOf: "SET:\(sequence),0\n".utf8)
             flush(now)
         }
         disconnect(reason); emit()

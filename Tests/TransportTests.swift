@@ -11,7 +11,7 @@ private final class FakeController {
     var sawEarlySet = false
     var hasCommand = false
     var sequence: UInt32 = 0
-    var pwm1 = 0, pwm2 = 0
+    var pwm = 0
     var lastSequence: UInt32?
     var stopReplies = false
     var transmit: [UInt8] = []
@@ -37,21 +37,21 @@ private final class FakeController {
         if length > 0 {
             for line in lines.feed(Array(bytes.prefix(length))) {
                 if line == "HELLO", allowIdentity, !stopReplies {
-                    transmit += Array("ID:MacFanController,1,0123456789abcdef,0\n".utf8)
+                    transmit += Array("ID:MacFanController,2,0123456789abcdef,0\n".utf8)
                     hasCommand = false
                 } else if line.hasPrefix("SET:") {
                     if !allowIdentity { sawEarlySet = true }
                     let parts = line.dropFirst(4).split(separator: ",")
-                    if parts.count == 3, let sequence = UInt32(parts[0]), let first = Int(parts[1]), let second = Int(parts[2]) {
-                        self.sequence = sequence; pwm1 = first; pwm2 = second; hasCommand = true
-                        if first == 0 && second == 0 { stopped.signal() }
+                    if parts.count == 2, let sequence = UInt32(parts[0]), let duty = Int(parts[1]) {
+                        self.sequence = sequence; pwm = duty; hasCommand = true
+                        if duty == 0 { stopped.signal() }
                     }
                 }
             }
         }
         if hasCommand, !stopReplies, lastSequence != sequence, transmit.isEmpty {
             // Include malformed data before the real response, and fragment every write.
-            transmit += Array("STAT:bad\nSTAT:\(sequence),1200,900,\(pwm1),\(pwm2),0\n".utf8)
+            transmit += Array("STAT:bad\nSTAT:\(sequence),1200,900,\(pwm),0\n".utf8)
             lastSequence = sequence
         }
         if !transmit.isEmpty {
@@ -82,8 +82,8 @@ func transportTests() throws {
     service.onUpdate = { state in
         lock.lock(); defer { lock.unlock() }
         if state.online && !didConnect {
-            expectEqual(state.powerSwitches, false)
-            expectEqual(state.telemetry?.pwm1, 128)
+            expectEqual(state.powerCutoff, false)
+            expectEqual(state.telemetry?.pwm, 128)
             didConnect = true; online.signal()
         }
         if didConnect && !state.online && !didExpire && state.status.contains("timed out") {

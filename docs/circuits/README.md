@@ -1,22 +1,23 @@
 # Circuit schematics
 
-Drawn with Schemdraw using standard resistor, capacitor, NPN, and P-channel MOSFET symbols. Filled dots are junctions; open circles are wire terminals. The layouts avoid wire crossings. Connector terminal labels give electrical pin numbers, not a physical connector view.
+One speed command controls both Scythe Wonder Tornado fans. Both fans share one PWM driver and, in the switched variant, one high-side 12V cutoff. Each fan keeps a separate tach input.
 
-[Download all five sheets as one printable vector PDF](all-circuits.pdf).
+[Download all four sheets as one printable vector PDF](all-circuits.pdf).
 
 | Sheet | Preview | Zoomable vector | Printable |
 | --- | --- | --- | --- |
-| Simple power and ground, both fans | [PNG](simple-power.png) | [SVG](simple-power.svg) | [PDF](simple-power.pdf) |
-| Fan 1 PWM/tach, GP2/GP3 | [PNG](fan-1-signals.png) | [SVG](fan-1-signals.svg) | [PDF](fan-1-signals.pdf) |
-| Fan 2 PWM/tach, GP4/GP5 | [PNG](fan-2-signals.png) | [SVG](fan-2-signals.svg) | [PDF](fan-2-signals.pdf) |
-| Fan 1 optional power cutoff, GP6 | [PNG](fan-1-cutoff.png) | [SVG](fan-1-cutoff.svg) | [PDF](fan-1-cutoff.pdf) |
-| Fan 2 optional power cutoff, GP7 | [PNG](fan-2-cutoff.png) | [SVG](fan-2-cutoff.svg) | [PDF](fan-2-cutoff.pdf) |
+| Simple power and common ground | [PNG](simple-power.png) | [SVG](simple-power.svg) | [PDF](simple-power.pdf) |
+| Shared PWM driver, GP2 | [PNG](shared-pwm.png) | [SVG](shared-pwm.svg) | [PDF](shared-pwm.pdf) |
+| Separate tach inputs, GP3/GP5 | [PNG](tach-inputs.png) | [SVG](tach-inputs.svg) | [PDF](tach-inputs.pdf) |
+| Optional shared power cutoff, GP6 | [PNG](shared-cutoff.png) | [SVG](shared-cutoff.svg) | [PDF](shared-cutoff.pdf) |
 
-For simple wiring, use the first three sheets. For switched wiring, add the last two sheets and replace each direct fan +12V branch with its own power switch. The main supply capacitors remain before the switches. Use the full [simple](../hardware-simple.md) and [switched](../hardware.md) guides for component ratings, power behavior, and firmware selection.
+Simple wiring uses the first three sheets. Switched wiring adds the fourth sheet: insert its one cutoff between the fused supply and **both** fan +12V branches. Keep C1/C2 before the switch and leave grounds unchanged. GP4 and GP7 are unused.
+
+Drawn with Schemdraw using standard electrical symbols. Filled dots mark junctions; open circles mark wire terminals. Connector terminal numbers are electrical pin numbers, not a mechanical connector view. See the complete [simple](../hardware-simple.md) and [switched](../hardware.md) wiring guides for ratings and behavior.
 
 ## Regenerate
 
-The generator and its optional documentation-only dependencies are separate from the app and firmware:
+From the repository root:
 
 ```sh
 python3 -m venv .build/diagram-tools
@@ -24,4 +25,4 @@ python3 -m venv .build/diagram-tools
 .build/diagram-tools/bin/python scripts/draw-circuits.py
 ```
 
-Run these from the repository root. The generator exports all PNG, SVG, and PDF files in this directory. Review the rendered output after layout changes.
+The generator exports PNG, SVG, and PDF files. Review rendered output after layout changes. Diagram dependencies are separate from app/firmware dependencies.
