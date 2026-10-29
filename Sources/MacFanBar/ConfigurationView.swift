@@ -102,6 +102,7 @@ struct ConfigurationView: View {
         }
         .frame(width: 360, height: 560)
         .background(.regularMaterial)
+        .popoverScale()
     }
 
     private var details: some View {

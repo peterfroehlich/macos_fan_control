@@ -6,7 +6,7 @@ Run `sh scripts/test.sh`. Swift tests exercise production control policy, invali
 
 View-model regression tests exercise the first connected-controller snapshot, identity persistence, repeated telemetry updates, and nested settings edits from UI bindings. Settings are sanitized before publishing; validation must never mutate a published property from its own observer. This covers the stack overflow that previously occurred when the controller was first remembered.
 
-The 0.3.0 dashboard was rendered from the production SwiftUI views in connected, offline, and cooling-fallback states to check text sizing and layout. A native NSPopover interaction check opened the footer gear with a mouse event, verified the dashboard stayed open, and selected a control mode through the configuration view; the real view model updated. The configuration footer remains visible while expanded sections scroll. See [UI previews](ui/README.md).
+The dashboard was rendered from the production SwiftUI views in connected, offline, and cooling-fallback states to check text sizing and layout. A native NSPopover interaction check opened the footer gear with a mouse event, verified the dashboard stayed open, and selected a control mode through the configuration view; the real view model updated. The configuration footer remains visible while expanded sections scroll. See [UI previews](ui/README.md).
 
 C++ tests compile the production firmware parser/controller with address and undefined-behavior sanitizers. They cover malformed/overlong input, sequence ordering and wrap, heartbeat timing across millis wrap, shared startup boost, duty floor, independent tach/stall latches, full-speed fault fallback, latch reset, immediate shared disconnect stop, elapsed-time RPM, and random byte streams.
 
@@ -36,3 +36,5 @@ Automated tests cannot validate wiring, fan compatibility, SMC sensor identity, 
 `.github/workflows/build.yml` runs the same tests and app packaging on macOS and compiles the `simple` and `switched` profiles on Linux. Dependencies/actions are pinned to versions or commit SHAs. It uploads the signed app ZIP and each UF2 as separate artifacts, fails if an expected artifact is absent, uses read-only repository permissions, and never flashes hardware. Workflow syntax can be checked with `actionlint`.
 
 Protocol 2 verification includes migration of old two-slider settings, rejection of protocol-1 identities/commands, one shared PWM target/applied duty, separate RPM fields, and shared-power timeout/stall behavior. Schematics now contain four sheets; the old independent GPIO/output drawings are retired.
+
+Version 0.3.1 was checked at 70% scale: the dashboard measures 392 × 384 points and configuration 252 × 392 points. The same native gear/menu interaction check passes after scaling, including mode selection. Scaling adjusts the layout footprint as well as the drawing so the popover does not retain empty space at its original size.

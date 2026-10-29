@@ -95,6 +95,7 @@ struct FanPopover: View {
         .frame(width: 560)
         .fixedSize(horizontal: false, vertical: true)
         .background(.regularMaterial)
+        .popoverScale()
     }
 
     private var internalRPMs: String {
