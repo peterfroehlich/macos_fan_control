@@ -1,38 +1,6 @@
 import AppKit
 import SwiftUI
 
-@MainActor
-final class FanViewModel: ObservableObject {
-    @Published var snapshot = Snapshot()
-    @Published var settings = Settings.load() {
-        didSet {
-            settings.sanitize()
-            if let data = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(data, forKey: "settings") }
-            service?.configure(settings)
-        }
-    }
-    private var service: ControllerService?
-    var statusChanged: ((String) -> Void)?
-    func start() {
-        let service = ControllerService(settings: settings)
-        service.onUpdate = { [weak self] snapshot in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.snapshot = snapshot
-                if self.settings.rememberedDevice == nil, let id = snapshot.deviceID { self.settings.rememberedDevice = id }
-                let temperature = snapshot.sensors.cpu.map { String(format: "%.0f°C", $0) } ?? "—°C"
-                let output = snapshot.online ? "\(Int((Double(snapshot.telemetry?.pwm ?? 0) / 255 * 100).rounded()))%" : "—"
-                self.statusChanged?("\(temperature) | \(output)")
-            }
-        }
-        self.service = service; service.start()
-    }
-    func forgetDevice() { settings.rememberedDevice = nil; service?.forgetDevice() }
-    func sleep() { service?.sleep() }
-    func wake() { service?.wake() }
-    func shutdown() { service?.shutdown() }
-}
-
 struct FanPopover: View {
     @ObservedObject var model: FanViewModel
     private func metric(_ value: Double?, suffix: String) -> String {

@@ -4,6 +4,8 @@
 
 Run `sh scripts/test.sh`. Swift tests exercise production control policy, invalid settings, sensor validity, temperature hysteresis, strict identity/telemetry parsing, and overflow recovery. PTY integration tests use a fake USB controller, not physical hardware, to check identification before actuation, fragmented frames, partial writes, EAGAIN retry, stale acknowledgement expiry, and rejection of a different remembered device. The Swift test runner uses Foundation/Darwin directly so Command Line Tools installations do not need XCTest.
 
+View-model regression tests exercise the first connected-controller snapshot, identity persistence, repeated telemetry updates, and nested settings edits from UI bindings. Settings are sanitized before publishing; validation must never mutate a published property from its own observer. This covers the stack overflow that previously occurred when the controller was first remembered.
+
 C++ tests compile the production firmware parser/controller with address and undefined-behavior sanitizers. They cover malformed/overlong input, sequence ordering and wrap, heartbeat timing across millis wrap, shared startup boost, duty floor, independent tach/stall latches, full-speed fault fallback, latch reset, immediate shared disconnect stop, elapsed-time RPM, and random byte streams.
 
 Run `sh scripts/build-app.sh` and compile both firmware profiles with `sh scripts/build-firmware.sh simple` and `sh scripts/build-firmware.sh switched`. Building and tests do not flash hardware or start the fan-control app.

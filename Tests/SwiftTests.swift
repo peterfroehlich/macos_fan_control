@@ -117,7 +117,7 @@ func unwrap<T>(_ value: T?) throws -> T {
 
 @main
 enum TestRunner {
-    static func main() throws {
+    @MainActor static func main() throws {
         let tests = ControlTests()
         tests.testFanNormalizationAndSharedRatio()
         tests.testMissingAndStaleSensorsAreNotZero()
@@ -128,7 +128,8 @@ enum TestRunner {
         try tests.testLegacySettingsMigration()
         try tests.testStrictProtocolAndCapabilities()
         tests.testFragmentedOverflowAndNonASCIIFraming()
+        try viewModelTests()
         try transportTests()
-        print("Swift policy, framing, and PTY transport tests passed.")
+        print("Swift view-model, policy, framing, and PTY transport tests passed.")
     }
 }
