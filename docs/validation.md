@@ -6,6 +6,8 @@ Run `sh scripts/test.sh`. Swift tests exercise production control policy, invali
 
 View-model regression tests exercise the first connected-controller snapshot, identity persistence, repeated telemetry updates, and nested settings edits from UI bindings. Settings are sanitized before publishing; validation must never mutate a published property from its own observer. This covers the stack overflow that previously occurred when the controller was first remembered.
 
+The 0.3.0 dashboard was rendered from the production SwiftUI views in connected, offline, and cooling-fallback states to check text sizing and layout. A native NSPopover interaction check opened the footer gear with a mouse event, verified the dashboard stayed open, and selected a control mode through the configuration view; the real view model updated. The configuration footer remains visible while expanded sections scroll. See [UI previews](ui/README.md).
+
 C++ tests compile the production firmware parser/controller with address and undefined-behavior sanitizers. They cover malformed/overlong input, sequence ordering and wrap, heartbeat timing across millis wrap, shared startup boost, duty floor, independent tach/stall latches, full-speed fault fallback, latch reset, immediate shared disconnect stop, elapsed-time RPM, and random byte streams.
 
 Run `sh scripts/build-app.sh` and compile both firmware profiles with `sh scripts/build-firmware.sh simple` and `sh scripts/build-firmware.sh switched`. Building and tests do not flash hardware or start the fan-control app.

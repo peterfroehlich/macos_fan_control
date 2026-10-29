@@ -21,7 +21,9 @@ sh scripts/build-app.sh
 open dist/MacFanBar.app
 ```
 
-The app starts with **Fans enabled off** on every launch. Select a control mode and enable fans in its menu bar popover. The shared manual value, automatic ratio, temperature thresholds, and the first verified controller identity are remembered. “Forget controller” allows selecting another controller. With multiple controllers attached, the first supported device in USB serial/path order is selected; disconnect the others to choose a specific one.
+The app starts with **Fans enabled off** on every launch. The dashboard uses two rows of large CPU/GPU and external-fan plates, with internal RPMs, shared target/applied output, and the master fan switch below. Click the **gear in the bottom-right corner** to open Configuration: select a control mode, adjust the shared manual speed, or expand Automatic settings for the ratio and temperature curve. Sensor keys, connection information, “Forget controller,” and Quit are also in Configuration. Its footer stays visible when expanded settings scroll.
+
+The shared manual value, automatic ratio, temperature thresholds, and the first verified controller identity are remembered. “Forget controller” allows selecting another controller. With multiple controllers attached, the first supported device in USB serial/path order is selected; disconnect the others to choose a specific one.
 
 Read-only sensor diagnostics, without opening a serial port:
 
