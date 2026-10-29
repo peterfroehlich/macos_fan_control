@@ -171,7 +171,10 @@ def main():
         for name, drawing in sheets:
             drawing.draw(show=False)
             for extension in ("svg", "png", "pdf"):
-                drawing.save(str(OUT / f"{name}.{extension}"), transparent=False, dpi=180)
+                target = OUT / f"{name}.{extension}"
+                drawing.save(str(target), transparent=False, dpi=180)
+                if extension == "svg":
+                    target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines()) + "\n")
             pdf.savefig(drawing.fig.fig, bbox_inches="tight", facecolor="white")
             plt.close(drawing.fig.fig)
             print(name)
