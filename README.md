@@ -8,7 +8,7 @@ Choose a circuit before flashing:
 
 [Complete KiCad SMD design: TSM3401 + BC848C](hardware/kicad/README.md) · [Full single-sheet PDF](hardware/kicad/dual-fan-control.pdf)
 
-[Routed PCB and assembly notes](hardware/kicad/README.md#pcb-and-fabrication) · [PCB preview](hardware/kicad/dual-fan-control-pcb-top.png) · [Gerber/drill ZIP](hardware/kicad/dual-fan-control-fabrication.zip)
+[Single-sided PCB and assembly notes](hardware/kicad/README.md#pcb-and-fabrication) · [Top](hardware/kicad/dual-fan-control-pcb-top.png) / [copper side](hardware/kicad/dual-fan-control-pcb-bottom.png) · [Gerber/drill ZIP](hardware/kicad/dual-fan-control-fabrication.zip)
 
 | Circuit | Wiring | Behavior at 0% / loss of USB |
 | --- | --- | --- |

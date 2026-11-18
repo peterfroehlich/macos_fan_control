@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "FanControl") (type "KiCad") (uri "${KIPRJMOD}/FanControl.pretty") (options "") (descr "Single-sided bottom solder lands and insulated wire links")))

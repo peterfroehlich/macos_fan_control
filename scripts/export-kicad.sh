@@ -17,10 +17,16 @@ mkdir -p .build/checks
     -o .build/checks/fan-control-erc.rpt "$schematic_file"
 "$schematic_cli" sch export pdf -o "$schematic_dir/dual-fan-control.pdf" "$schematic_file"
 "$schematic_cli" sch export svg -o "$schematic_dir/" "$schematic_file"
+if [ -f "$schematic_dir/dual-fan-control-Top-side wire links.svg" ]; then
+    mv "$schematic_dir/dual-fan-control-Top-side wire links.svg" "$schematic_dir/wire-links.svg"
+fi
 # KiCad emits trailing spaces; normalize the generated SVG for clean diffs.
-schematic_svg="$schematic_dir/dual-fan-control.svg"
-sed 's/[[:blank:]]*$//' "$schematic_svg" > "$schematic_svg.tmp"
-mv "$schematic_svg.tmp" "$schematic_svg"
+for schematic_svg in "$schematic_dir/dual-fan-control.svg" "$schematic_dir/wire-links.svg"; do
+    if [ -f "$schematic_svg" ]; then
+        sed 's/[[:blank:]]*$//' "$schematic_svg" > "$schematic_svg.tmp"
+        mv "$schematic_svg.tmp" "$schematic_svg"
+    fi
+done
 "$schematic_cli" sch export bom --group-by Value,Footprint \
     -o "$schematic_dir/dual-fan-control-bom.csv" "$schematic_file"
 "$schematic_cli" sch export netlist --format kicadxml \
