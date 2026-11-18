@@ -10,6 +10,8 @@ Choose a circuit before flashing:
 
 [Single-sided PCB and assembly notes](hardware/kicad/README.md#pcb-and-fabrication) · [Top](hardware/kicad/dual-fan-control-pcb-top.png) / [copper side](hardware/kicad/dual-fan-control-pcb-bottom.png) · [Gerber/drill ZIP](hardware/kicad/dual-fan-control-fabrication.zip)
 
+[CNC isolation-milling inputs and setup](hardware/kicad/cnc/README.md) · [CNC CAM ZIP](hardware/kicad/dual-fan-control-cnc.zip)
+
 | Circuit | Wiring | Behavior at 0% / loss of USB |
 | --- | --- | --- |
 | [Simple, no 12V cutoff](docs/hardware-simple.md) | One shared PWM transistor and two tach inputs; fans always receive 12V | 0% depends on the fan. Removing USB can make fans run at full speed. |

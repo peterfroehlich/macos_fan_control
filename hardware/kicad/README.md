@@ -81,7 +81,15 @@ Fit **every** link with insulated wire, approximately **0.5 mm conductor diamete
 
 Wire links are actual assembly components, represented by KiCad 10's internally connected jumper pins/pads. They do not add top-side PCB copper. Their orange bodies are visible in the 3D preview.
 
-### Fabrication package
+### CNC milling from a blank
+
+Use the [CNC CAM inputs and setup notes](cnc/README.md) or [CNC ZIP](dual-fan-control-cnc.zip) for isolation milling. That bundle contains only bottom copper, all-nonplated drilling, the board outline, and their common coordinate/orientation manifest. Mask, paste, and silkscreen are not machining operations.
+
+The machine, cutter, and actual blank material/thickness still need confirming. Current design clearances are 0.20 mm minimum, with a 0.25 mm ground-pour gap; a cutter must fit those features with room for machine error. Electrical DRC passing does not establish CNC toolpath feasibility. The CNC notes explain copper-side orientation, shared origins, V-bit cutting width, and the CAM sequence. No machine G-code, cutting depth, feed, or spindle speed has been selected.
+
+Regenerate the CNC bundle with `./scripts/export-cnc.sh`. It checks the source and exports geometry without changing the layout.
+
+### Board-house fabrication package
 
 Order **one copper layer**. The ZIP contains six Gerbers: bottom copper, bottom solder mask, bottom paste, top/bottom silkscreens, and the closed outline; plus **one all-nonplated Excellon file** and `FABRICATION.txt`. There is no front copper Gerber, no via drilling, no plated drill file, and no two-layer Gerber job file.
 

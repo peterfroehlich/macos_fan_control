@@ -3322,7 +3322,7 @@
 		(uuid "97ae786a-db56-55ce-b52d-78239ccd0684")
 		(at 113.25 105.75 -90)
 		(property "Reference" "JP6"
-			(at 1.5 -1.8 0)
+			(at 3.75 6.75 0)
 			(layer "F.SilkS")
 			(uuid "4d3fffbc-9e75-4d83-8e84-1f1021f8b7c4")
 			(effects

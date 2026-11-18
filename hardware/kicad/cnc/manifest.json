@@ -1,0 +1,49 @@
+{
+  "status": "CAM inputs only; machine and cutting-tool compatibility pending",
+  "gcode_included": false,
+  "machine_configured": false,
+  "units": "mm",
+  "copper_layer": "B.Cu",
+  "copper_layers": 1,
+  "vias": 0,
+  "holes": 76,
+  "holes_plated": false,
+  "hole_diameter_counts": {
+    "0.800": 20,
+    "1.000": 40,
+    "1.020": 8,
+    "1.100": 2,
+    "1.300": 2,
+    "3.200": 4
+  },
+  "board_size_mm": [
+    85,
+    70
+  ],
+  "source_bounds_mm": {
+    "x": [
+      100,
+      185
+    ],
+    "y": [
+      -170,
+      -100
+    ]
+  },
+  "orientation": "Original KiCad Gerber/Excellon frame; no CAM mirroring or zero shift applied",
+  "possible_copper_up_local_transform_mm": {
+    "x": "185 - source_x",
+    "y": "source_y + 170"
+  },
+  "tool_compensation_applied": false,
+  "nominal_design_clearance_floor_mm": 0.2,
+  "ground_zone_clearance_mm": 0.25,
+  "signal_track_width_mm": 0.3,
+  "power_track_width_mm": 0.6,
+  "source_board_sha256": "311f39fcdf5df674c0c7239aeaf16edf73458dd8c18389e3aaffeee7eee41804",
+  "file_sha256": {
+    "copper-bottom.gbr": "d03ba51187bc4176c972d5e9e829326e0826893f5470804042ddeac72161d7bc",
+    "board-outline.gbr": "6d3d26ab4a2a6062ed05872dd33001ca86e575169f71b2b92820b8b586a65e24",
+    "drill-all-nonplated.drl": "a90c0031f18ea07b4c82830fb5f98482796b7700547e636ea056a75b615072e1"
+  }
+}
