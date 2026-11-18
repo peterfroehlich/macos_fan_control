@@ -1,0 +1,1 @@
+(sym_lib_table (version 7) (lib (name "FanControl") (type "KiCad") (uri "${KIPRJMOD}/FanControl.kicad_sym") (options "") (descr "Fan controller SOT-23 transistors")))

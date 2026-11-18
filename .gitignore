@@ -2,3 +2,6 @@
 .DS_Store
 dist/
 *.uf2
+*.kicad_prl
+*.lck
+*-backups/

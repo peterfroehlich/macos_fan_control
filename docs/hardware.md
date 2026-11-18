@@ -1,5 +1,7 @@
 # Shared 12V cutoff for both fans
 
+For the complete **TSM3401 + BC848C SMD implementation**, use the [editable KiCad project and parts list](../hardware/kicad/README.md) or [full single-sheet PDF](../hardware/kicad/dual-fan-control.pdf). It includes all power, PWM, tach, and Pico connections. The sectional drawings below show the same topology with generic transistor choices.
+
 Build the [shared PWM driver and two tach inputs](hardware-simple.md), then add **one** high-side power switch. Its output feeds pin 2 of **both fans in parallel**. This replaces both direct +12V wires; all grounds stay connected.
 
 Flash `switched` firmware (`FAN_POWER_CUTOFF=1`, protocol 2). **GP6, physical pin 9**, controls the one shared switch. GP4 and GP7 are unused. Do not connect GPIO outputs together.

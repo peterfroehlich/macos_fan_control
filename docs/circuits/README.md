@@ -1,5 +1,7 @@
 # Circuit schematics
 
+[Complete native KiCad SMD schematic, TSM3401 + BC848C](../../hardware/kicad/README.md) · [Full single-sheet vector PDF](../../hardware/kicad/dual-fan-control.pdf) · [SVG](../../hardware/kicad/dual-fan-control.svg). This combines the power cutoff, shared PWM, both tach inputs, Pico module, supply, and connectors in one editable drawing.
+
 One speed command controls both Scythe Wonder Tornado fans. Both fans share one PWM driver and, in the switched variant, one high-side 12V cutoff. Each fan keeps a separate tach input.
 
 [Download all four sheets as one printable vector PDF](all-circuits.pdf).
