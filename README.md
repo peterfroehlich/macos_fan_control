@@ -8,6 +8,8 @@ Choose a circuit before flashing:
 
 [Complete KiCad SMD design: TSM3401 + BC848C](hardware/kicad/README.md) · [Full single-sheet PDF](hardware/kicad/dual-fan-control.pdf)
 
+[Routed PCB and assembly notes](hardware/kicad/README.md#pcb-and-fabrication) · [PCB preview](hardware/kicad/dual-fan-control-pcb-top.png) · [Gerber/drill ZIP](hardware/kicad/dual-fan-control-fabrication.zip)
+
 | Circuit | Wiring | Behavior at 0% / loss of USB |
 | --- | --- | --- |
 | [Simple, no 12V cutoff](docs/hardware-simple.md) | One shared PWM transistor and two tach inputs; fans always receive 12V | 0% depends on the fan. Removing USB can make fans run at full speed. |
