@@ -2,7 +2,9 @@
 
 This board is intended to be cut from a **single-sided copper-clad blank**: copper and all SMD parts underneath, through-hole parts and nine insulated wire links on top. The CAM inputs preserve the 85 × 70 mm layout and all 76 unplated holes.
 
-**Machine/tool compatibility is pending. These are geometry inputs, not machine G-code.** The current electrical DRC passes, but the machine, effective cutter width, blank material/thickness, and CAM setup must be confirmed before generating toolpaths. The drawing's 1.6 mm board thickness is a design assumption, not a measured stock thickness.
+**Machine/tool compatibility is pending. These are geometry inputs, not machine G-code.** The current electrical DRC passes, but the machine, effective cutter width, blank material/thickness, and CAM setup must be confirmed before generating machining-ready toolpaths. The drawing's 1.6 mm board thickness is a design assumption, not a measured stock thickness.
+
+For a visual demonstration in Candle, see the separate **[example G-code previews](preview/README.md)**. These use sample values and are not validated for machining.
 
 ## Files to import into CAM
 

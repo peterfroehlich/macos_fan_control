@@ -1,0 +1,82 @@
+{
+  "preview_only": true,
+  "validated_for_machining": false,
+  "generator": "3.1.0\nGit commit: \nBoost: 109200\nGerbv: 4.0.0\nGeos: 3.15.0",
+  "source_sha256": {
+    "copper-bottom.gbr": "d03ba51187bc4176c972d5e9e829326e0826893f5470804042ddeac72161d7bc",
+    "board-outline.gbr": "6d3d26ab4a2a6062ed05872dd33001ca86e575169f71b2b92820b8b586a65e24",
+    "drill-all-nonplated.drl": "a90c0031f18ea07b4c82830fb5f98482796b7700547e636ea056a75b615072e1"
+  },
+  "example_settings": {
+    "v_bit_tip_mm": 0.1,
+    "v_bit_included_angle_deg": 30,
+    "effective_width_mm": 0.1267949192431123,
+    "isolation_z_mm": -0.05,
+    "isolation_feed_mm_min": 100,
+    "isolation_plunge_mm_min": 30,
+    "stock_thickness_mm": 1.6,
+    "cutout_endmill_mm": 1,
+    "cutout_z_mm": -1.8,
+    "cutout_stepdown_mm": 0.3,
+    "cutout_feed_mm_min": 80,
+    "cutout_plunge_mm_min": 20,
+    "drill_feed_mm_min": 30,
+    "drill_z_mm": -1.8,
+    "rapid_z_mm": 3,
+    "tool_change_z_mm": 10,
+    "nominal_rpm_removed_from_preview": 10000
+  },
+  "files": {
+    "PREVIEW_ONLY-01-isolation.nc": {
+      "bounds_mm": {
+        "X": [
+          0.43715,
+          84.56291
+        ],
+        "Y": [
+          0.43714,
+          69.56291
+        ],
+        "Z": [
+          -0.05,
+          10.0
+        ]
+      },
+      "sha256": "f14b23e81b13e51e91cf69c9869996dc18e7155dd6f6def70c003f8a6d1c3a20"
+    },
+    "PREVIEW_ONLY-02-drilling.nc": {
+      "bounds_mm": {
+        "X": [
+          4.0,
+          81.0
+        ],
+        "Y": [
+          4.0,
+          67.25
+        ],
+        "Z": [
+          -1.8,
+          10.0
+        ]
+      },
+      "sha256": "070da9fdf888bb4783d2ccca5b2bb813ad7d0242c3f83a656bacf0884bcada29"
+    },
+    "PREVIEW_ONLY-03-cutout.nc": {
+      "bounds_mm": {
+        "X": [
+          -0.49998,
+          85.50005
+        ],
+        "Y": [
+          -0.49999,
+          70.50005
+        ],
+        "Z": [
+          -1.8,
+          10.0
+        ]
+      },
+      "sha256": "b19213549f68efec6c0e1e4ee303e29b9a00004d0661c4a1fe53025efb8cfb93"
+    }
+  }
+}
