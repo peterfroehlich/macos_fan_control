@@ -16,7 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: FanPopover(model: model))
-        model.statusChanged = { [weak self] in self?.statusItem.button?.title = " " + $0 }
+        model.statusChanged = { [weak self] title in
+            guard let button = self?.statusItem.button else { return }
+            let formatted = " " + title
+            if button.title != formatted { button.title = formatted }
+        }
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
         center.addObserver(self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)

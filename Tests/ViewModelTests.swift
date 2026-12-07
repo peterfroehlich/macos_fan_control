@@ -16,11 +16,13 @@ func viewModelTests() throws {
     connected.online = true
     connected.telemetry = Telemetry(sequence: 1, rpm1: 0, rpm2: 0, pwm: 0, faults: 0)
     var title = ""
-    model.statusChanged = { title = $0 }
+    var titleUpdates = 0
+    model.statusChanged = { title = $0; titleUpdates += 1 }
     model.receive(connected)
     expectEqual(model.settings.rememberedDevice, connected.deviceID)
     expectTrue(model.snapshot.online)
     expectEqual(title, "—°C | 0%")
+    expectEqual(titleUpdates, 1)
     let saved = try JSONDecoder().decode(Settings.self, from: unwrap(defaults.data(forKey: "settings")))
     expectEqual(saved.rememberedDevice, connected.deviceID)
     expectFalse(saved.enabled)
@@ -37,7 +39,10 @@ func viewModelTests() throws {
     model.settings.fullTemperature = 30
     expectEqual(model.settings.fullTemperature, 85)
     expectEqual(Settings.load(defaults).manual, 100)
+    let notificationsBeforeIdle = notifications
     for _ in 0..<100 { model.receive(connected) }
+    expectEqual(notifications, notificationsBeforeIdle)
+    expectEqual(titleUpdates, 1)
     expectEqual(model.settings.rememberedDevice, connected.deviceID)
     expectFalse(model.settings.enabled)
     withExtendedLifetime(observation) {}

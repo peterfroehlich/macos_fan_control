@@ -16,15 +16,28 @@ struct Snapshot {
     var powerCutoff: Bool? = nil
     var online = false
     var lastTelemetry: Double? = nil
+
+    func sameDisplayState(as other: Snapshot) -> Bool {
+        online == other.online &&
+        status == other.status &&
+        path == other.path &&
+        deviceID == other.deviceID &&
+        powerCutoff == other.powerCutoff &&
+        target == other.target &&
+        telemetry == other.telemetry &&
+        sensors.sameReadings(as: other.sensors)
+    }
 }
 
 // All mutable transport, SMC, and policy state is confined to this queue.
 final class ControllerService {
     private let queue = DispatchQueue(label: "MacFanBar.hardware", qos: .utility)
     private var timer: DispatchSourceTimer?
+    private var fastPolling = false
     private var settings: Settings
     private var policy = Policy()
     private var state = Snapshot()
+    private var lastEmitted: Snapshot?
     private var fd: Int32 = -1
     private var lines = LineBuffer()
     private var outgoing: [UInt8] = []
@@ -55,15 +68,18 @@ final class ControllerService {
         queue.async { [self] in
             guard self.timer == nil, !self.terminated else { return }
             let timer = DispatchSource.makeTimerSource(queue: self.queue)
-            timer.schedule(deadline: .now(), repeating: .milliseconds(100), leeway: .milliseconds(10))
+            self.timer = timer
+            self.fastPolling = false
+            timer.schedule(deadline: .now(), repeating: .milliseconds(1000), leeway: .milliseconds(200))
             timer.setEventHandler { [weak self] in self?.poll() }
-            self.timer = timer; timer.resume()
+            timer.resume()
         }
     }
     func configure(_ settings: Settings) {
         queue.async {
             self.settings = settings
             self.lastCommand = -.infinity // Apply slider and enable changes promptly.
+            if !self.suspended && !self.terminated { self.poll() }
         }
     }
     func forgetDevice() {
@@ -71,6 +87,7 @@ final class ControllerService {
             self.settings.rememberedDevice = nil
             self.rejectedUntil.removeAll()
             self.disconnect("Device selection cleared")
+            self.emit()
         }
     }
     func sleep() {
@@ -82,6 +99,7 @@ final class ControllerService {
         queue.async {
             self.suspended = false; self.nextDiscovery = 0
             self.lastSensors = -.infinity; self.lastCommand = -.infinity
+            self.updateTimerInterval(immediate: true)
         }
     }
     func shutdown() {
@@ -93,7 +111,24 @@ final class ControllerService {
         }
     }
     private var now: Double { ProcessInfo.processInfo.systemUptime }
-    private func emit() { onUpdate?(state) }
+    private func emit(force: Bool = false) {
+        if !force, let lastEmitted, state.sameDisplayState(as: lastEmitted) { return }
+        lastEmitted = state
+        onUpdate?(state)
+    }
+    private func updateTimerInterval(immediate: Bool = false) {
+        guard let timer else { return }
+        let wantFast = fd >= 0
+        guard wantFast != fastPolling || immediate else { return }
+        fastPolling = wantFast
+        if wantFast {
+            timer.schedule(deadline: immediate ? .now() : .now() + .milliseconds(100),
+                           repeating: .milliseconds(100), leeway: .milliseconds(20))
+        } else {
+            timer.schedule(deadline: immediate ? .now() : .now() + .milliseconds(1000),
+                           repeating: .milliseconds(1000), leeway: .milliseconds(200))
+        }
+    }
 
     private func poll() {
         guard !suspended, !terminated else { return }
@@ -116,6 +151,7 @@ final class ControllerService {
             }
             fd = openPort(candidate.path)
             guard fd >= 0 else { rejectedUntil[candidate.path] = time + 5; return }
+            updateTimerInterval()
             state.path = candidate.path; state.status = "Identifying controller"
             openedAt = time; lastHello = -.infinity
         }
@@ -199,6 +235,7 @@ final class ControllerService {
         state.online = false; state.telemetry = nil; state.lastTelemetry = nil; state.deviceID = nil; state.path = ""
         state.status = reason; nextDiscovery = now + 1
         state.powerCutoff = nil
+        updateTimerInterval()
     }
     private func stopAndClose(_ reason: String) {
         if fd >= 0 && verified {
@@ -207,7 +244,7 @@ final class ControllerService {
             outgoing.append(contentsOf: "SET:\(sequence),0\n".utf8)
             flush(now)
         }
-        disconnect(reason); emit()
+        disconnect(reason); emit(force: true)
     }
     static func discover() -> [Candidate] {
         var values = [SerialCandidate](repeating: SerialCandidate(), count: 16)

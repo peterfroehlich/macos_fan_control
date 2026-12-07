@@ -25,6 +25,8 @@ typedef struct {
 } SMCData;
 _Static_assert(sizeof(SMCData) == 80, "Unexpected AppleSMC ABI");
 static io_connect_t connection;
+static char cached_cpu_key[5];
+static char cached_gpu_key[5];
 
 static uint32_t fourcc(const char *s) {
     return (uint32_t)(uint8_t)s[0] << 24 | (uint32_t)(uint8_t)s[1] << 16 |
@@ -42,6 +44,8 @@ int smc_init(void) {
 void smc_close(void) {
     if (connection) IOServiceClose(connection);
     connection = 0;
+    cached_cpu_key[0] = '\0';
+    cached_gpu_key[0] = '\0';
 }
 static int call(SMCData *in, SMCData *out) {
     size_t size = sizeof(*out);
@@ -70,10 +74,19 @@ static float read_value(const char *key) {
     else if (type == fourcc("ui8 ") && size == 1) value = out.bytes[0];
     return isfinite(value) ? value : NAN;
 }
-static float temperature(const char *const *keys, char selected[5]) {
+static float temperature(const char *const *keys, char cached[5], char selected[5]) {
+    if (cached[0]) {
+        float value = read_value(cached);
+        if (isfinite(value) && value > 0 && value < 125) {
+            memcpy(selected, cached, 5);
+            return value;
+        }
+        cached[0] = '\0';
+    }
     for (int i = 0; keys[i]; ++i) {
         float value = read_value(keys[i]);
         if (isfinite(value) && value > 0 && value < 125) {
+            memcpy(cached, keys[i], 5);
             memcpy(selected, keys[i], 5);
             return value;
         }
@@ -94,8 +107,8 @@ MacMetrics smc_read_metrics(void) {
     // Candidate keys, not a universal model-specific sensor mapping. Expose the chosen key.
     const char *cpu[] = {"TC0P", "TC0E", "TC0D", "Tp09", "Tp0T", "Tp01", "Tp05", NULL};
     const char *gpu[] = {"TG0P", "TG0D", "TG0E", "Tg05", "Tg0D", "Tg0f", "Tg0P", NULL};
-    metrics.cpuTemp = temperature(cpu, metrics.cpuKey);
-    metrics.gpuTemp = temperature(gpu, metrics.gpuKey);
+    metrics.cpuTemp = temperature(cpu, cached_cpu_key, metrics.cpuKey);
+    metrics.gpuTemp = temperature(gpu, cached_gpu_key, metrics.gpuKey);
     return metrics;
 }
 

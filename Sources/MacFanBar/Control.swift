@@ -49,7 +49,7 @@ struct Settings: Codable {
 func bounded(_ value: Double, _ range: ClosedRange<Double>, fallback: Double) -> Double {
     value.isFinite ? min(range.upperBound, max(range.lowerBound, value)) : fallback
 }
-struct InternalFan {
+struct InternalFan: Equatable {
     var rpm: Double?, minimum: Double?, maximum: Double?
     var demand: Double? {
         guard let rpm, let minimum, let maximum, rpm.isFinite, minimum.isFinite, maximum.isFinite,
@@ -63,6 +63,11 @@ struct Sensors {
     var fans: [InternalFan] = []
     var cpu: Double? = nil, gpu: Double? = nil
     var cpuKey = "", gpuKey = ""
+    func sameReadings(as other: Sensors) -> Bool {
+        fanCount == other.fanCount && fans == other.fans &&
+        cpu == other.cpu && gpu == other.gpu &&
+        cpuKey == other.cpuKey && gpuKey == other.gpuKey
+    }
     var fanDemand: Double? {
         guard let fanCount, (1...2).contains(fanCount), fans.count >= fanCount else { return nil }
         let values = fans.prefix(fanCount).compactMap(\.demand)

@@ -24,6 +24,7 @@ final class FanViewModel: ObservableObject {
         validatedSettings = Settings.load(defaults)
     }
     private var service: ControllerService?
+    private var lastStatusTitle: String?
     var statusChanged: ((String) -> Void)?
     func start() {
         let service = ControllerService(settings: settings)
@@ -35,11 +36,17 @@ final class FanViewModel: ObservableObject {
         self.service = service; service.start()
     }
     func receive(_ snapshot: Snapshot) {
-        self.snapshot = snapshot
+        if !self.snapshot.sameDisplayState(as: snapshot) {
+            self.snapshot = snapshot
+        }
         if settings.rememberedDevice == nil, let id = snapshot.deviceID { settings.rememberedDevice = id }
         let temperature = snapshot.sensors.cpu.map { String(format: "%.0f°C", $0) } ?? "—°C"
         let output = snapshot.online ? "\(Int((Double(snapshot.telemetry?.pwm ?? 0) / 255 * 100).rounded()))%" : "—"
-        statusChanged?("\(temperature) | \(output)")
+        let title = "\(temperature) | \(output)"
+        if title != lastStatusTitle {
+            lastStatusTitle = title
+            statusChanged?(title)
+        }
     }
     func forgetDevice() { settings.rememberedDevice = nil; service?.forgetDevice() }
     func sleep() { service?.sleep() }
