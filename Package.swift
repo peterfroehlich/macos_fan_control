@@ -9,7 +9,9 @@ let package = Package(
         .target(name: "SMCBridge", linkerSettings: [
             .linkedFramework("IOKit"), .linkedFramework("CoreFoundation")
         ]),
-        .executableTarget(name: "MacFanBar", dependencies: ["SMCBridge"])
+        .executableTarget(name: "MacFanBar", dependencies: ["SMCBridge"], linkerSettings: [
+            .linkedFramework("ServiceManagement")
+        ])
     ],
     swiftLanguageModes: [.v5]
 )

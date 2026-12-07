@@ -1,11 +1,51 @@
 import Foundation
 import Combine
+import ServiceManagement
+
+enum LoginItemStatus: Equatable {
+    case enabled
+    case requiresApproval
+    case notRegistered
+    case notFound
+}
+
+struct LoginItemClient {
+    var status: () -> LoginItemStatus
+    var setEnabled: (Bool) throws -> Void
+    var openSettings: () -> Void
+
+    static let system = LoginItemClient(
+        status: {
+            switch SMAppService.mainApp.status {
+            case .enabled: return .enabled
+            case .requiresApproval: return .requiresApproval
+            case .notRegistered: return .notRegistered
+            case .notFound: return .notFound
+            @unknown default: return .notFound
+            }
+        },
+        setEnabled: { enabled in
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        },
+        openSettings: {
+            SMAppService.openSystemSettingsLoginItems()
+        }
+    )
+}
 
 @MainActor
 final class FanViewModel: ObservableObject {
     @Published var snapshot = Snapshot()
     @Published private var validatedSettings: Settings
+    @Published private(set) var launchAtLogin = false
+    @Published private(set) var launchAtLoginRequiresApproval = false
+    @Published private(set) var launchAtLoginMessage: String? = nil
     private let defaults: UserDefaults
+    private let loginItem: LoginItemClient
 
     // Validate a plain value before publishing. Mutating an @Published property in
     // its own didSet re-enters its setter and can overflow the stack.
@@ -19,10 +59,31 @@ final class FanViewModel: ObservableObject {
             service?.configure(value)
         }
     }
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, loginItem: LoginItemClient = .system) {
         self.defaults = defaults
+        self.loginItem = loginItem
         validatedSettings = Settings.load(defaults)
+        refreshLaunchAtLogin()
     }
+    func refreshLaunchAtLogin() {
+        let status = loginItem.status()
+        let enabled = status == .enabled || status == .requiresApproval
+        let needsApproval = status == .requiresApproval
+        let message: String? = needsApproval ? "Approve MacFanBar in System Settings → Login Items." : nil
+        if launchAtLogin != enabled { launchAtLogin = enabled }
+        if launchAtLoginRequiresApproval != needsApproval { launchAtLoginRequiresApproval = needsApproval }
+        if launchAtLoginMessage != message { launchAtLoginMessage = message }
+    }
+    func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            try loginItem.setEnabled(enabled)
+            refreshLaunchAtLogin()
+        } catch {
+            refreshLaunchAtLogin()
+            launchAtLoginMessage = "Could not update login item: \(error.localizedDescription)"
+        }
+    }
+    func openLoginItemsSettings() { loginItem.openSettings() }
     private var service: ControllerService?
     private var lastStatusTitle: String?
     var statusChanged: ((String) -> Void)?

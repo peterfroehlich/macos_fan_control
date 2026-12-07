@@ -6,8 +6,13 @@ func viewModelTests() throws {
     let name = "MacFanBar.viewModel.tests.\(UUID().uuidString)"
     let defaults = try unwrap(UserDefaults(suiteName: name))
     defer { defaults.removePersistentDomain(forName: name) }
-    let model = FanViewModel(defaults: defaults)
+    let model = FanViewModel(defaults: defaults, loginItem: LoginItemClient(
+        status: { .notRegistered },
+        setEnabled: { _ in },
+        openSettings: {}
+    ))
     expectFalse(model.settings.enabled)
+    expectFalse(model.launchAtLogin)
 
     // A real first connection stores the controller ID through the settings setter.
     // Previously this entered @Published.didSet recursively and exhausted the stack.
@@ -46,4 +51,42 @@ func viewModelTests() throws {
     expectEqual(model.settings.rememberedDevice, connected.deviceID)
     expectFalse(model.settings.enabled)
     withExtendedLifetime(observation) {}
+
+    // Start at login reflects OS registration state, approval status, and errors.
+    var loginStatus = LoginItemStatus.notRegistered
+    var failNextLoginUpdate = false
+    var openedLoginSettings = false
+    let loginModel = FanViewModel(defaults: defaults, loginItem: LoginItemClient(
+        status: { loginStatus },
+        setEnabled: { enabled in
+            if failNextLoginUpdate { throw NSError(domain: "test", code: 1) }
+            loginStatus = enabled ? .enabled : .notRegistered
+        },
+        openSettings: { openedLoginSettings = true }
+    ))
+    expectFalse(loginModel.launchAtLogin)
+    expectNil(loginModel.launchAtLoginMessage)
+    loginModel.setLaunchAtLogin(true)
+    expectTrue(loginModel.launchAtLogin)
+    expectFalse(loginModel.launchAtLoginRequiresApproval)
+    expectNil(loginModel.launchAtLoginMessage)
+
+    loginStatus = .requiresApproval
+    loginModel.refreshLaunchAtLogin()
+    expectTrue(loginModel.launchAtLogin)
+    expectTrue(loginModel.launchAtLoginRequiresApproval)
+    expectTrue(loginModel.launchAtLoginMessage?.contains("System Settings") == true)
+    loginModel.openLoginItemsSettings()
+    expectTrue(openedLoginSettings)
+
+    failNextLoginUpdate = true
+    loginModel.setLaunchAtLogin(false)
+    expectTrue(loginModel.launchAtLogin)
+    expectTrue(loginModel.launchAtLoginMessage?.contains("Could not update login item") == true)
+
+    failNextLoginUpdate = false
+    loginModel.setLaunchAtLogin(false)
+    expectFalse(loginModel.launchAtLogin)
+    expectFalse(loginModel.launchAtLoginRequiresApproval)
+    expectNil(loginModel.launchAtLoginMessage)
 }

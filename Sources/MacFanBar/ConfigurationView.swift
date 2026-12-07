@@ -55,6 +55,26 @@ struct ConfigurationView: View {
                     }
 
                     Divider()
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle("Start at login", isOn: Binding(
+                            get: { model.launchAtLogin },
+                            set: { model.setLaunchAtLogin($0) }
+                        ))
+                        .toggleStyle(.checkbox)
+                        if let message = model.launchAtLoginMessage {
+                            Text(message)
+                                .font(.system(size: 14))
+                                .foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if model.launchAtLoginRequiresApproval {
+                            Button("Open Login Items…") { model.openLoginItemsSettings() }
+                                .buttonStyle(.link)
+                                .font(.system(size: 14))
+                        }
+                    }
+
+                    Divider()
                     DisclosureGroup("Automatic settings", isExpanded: $automaticExpanded) {
                         VStack(alignment: .leading, spacing: 18) {
                             HStack {
@@ -103,6 +123,7 @@ struct ConfigurationView: View {
         .frame(width: 360, height: 560)
         .background(.regularMaterial)
         .popoverScale()
+        .onAppear { model.refreshLaunchAtLogin() }
     }
 
     private var details: some View {
