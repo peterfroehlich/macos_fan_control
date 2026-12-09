@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private let popover = NSPopover()
     private let model = FanViewModel()
+    private var configurationWindow: NSWindow?
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
@@ -15,7 +16,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.target = self; button.action = #selector(togglePopover)
         }
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: FanPopover(model: model))
+        popover.contentViewController = NSHostingController(rootView: FanPopover(model: model) { [weak self] in
+            self?.showConfiguration()
+        })
         model.statusChanged = { [weak self] title in
             guard let button = self?.statusItem.button else { return }
             let formatted = " " + title
@@ -33,6 +36,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
         }
+    }
+    private func showConfiguration() {
+        popover.performClose(nil)
+        if configurationWindow == nil {
+            let host = NSHostingController(rootView: ConfigurationView(model: model))
+            host.sizingOptions = [.preferredContentSize]
+            let window = NSWindow(contentViewController: host)
+            window.title = "MacFanBar Configuration"
+            window.styleMask = [.titled, .closable, .miniaturizable]
+            window.isReleasedWhenClosed = false
+            window.center()
+            configurationWindow = window
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        configurationWindow?.makeKeyAndOrderFront(nil)
     }
     @objc private func willSleep() { model.sleep() }
     @objc private func didWake() { model.wake() }

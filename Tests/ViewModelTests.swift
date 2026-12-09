@@ -38,11 +38,10 @@ func viewModelTests() throws {
     model.settings.manual = 200
     expectEqual(model.settings.manual, 100)
     expectEqual(notifications, 1) // One publication, not reentrant validation.
-    model.settings.ratio = .nan
-    expectEqual(model.settings.ratio, 1)
-    model.settings.startTemperature = 80
-    model.settings.fullTemperature = 30
-    expectEqual(model.settings.fullTemperature, 85)
+    model.settings.fanCurve = FanCurve([CurvePoint(.nan, 50)])
+    expectEqual(model.settings.fanCurve, Settings.defaultFanCurve)
+    model.settings.temperatureCurve.points[1].y = .infinity
+    expectEqual(model.settings.temperatureCurve.points[1].y, 100)
     expectEqual(Settings.load(defaults).manual, 100)
     let notificationsBeforeIdle = notifications
     for _ in 0..<100 { model.receive(connected) }

@@ -27,9 +27,9 @@ sh scripts/build-app.sh
 open dist/MacFanBar.app
 ```
 
-The app starts with **Fans enabled off** on every launch. The dashboard uses two rows of large CPU/GPU and external-fan plates, with internal RPMs, shared target/applied output, and the master fan switch below. Click the **gear in the bottom-right corner** to open Configuration: select a control mode, adjust the shared manual speed, or expand Automatic settings for the ratio and temperature curve. Sensor keys, connection information, “Forget controller,” and Quit are also in Configuration. Its footer stays visible when expanded settings scroll.
+The app starts with **Fans enabled off** on every launch. The dashboard uses two rows of large CPU/GPU and external-fan plates, with internal RPMs, shared target/applied output, and the master fan switch below. Click the **gear in the bottom-right corner** to open the Configuration window: select a control mode, adjust the shared manual speed, or edit the internal-fan and temperature curves. Drag a curve point, or select it and use the arrow keys; double-click adds a point (up to six), right-click removes one, and Quiet/Balanced/Cool presets replace the curve. An orange marker shows the current input. Sensor keys, connection information, “Forget controller,” and Quit are also in Configuration.
 
-The shared manual value, automatic ratio, temperature thresholds, and the first verified controller identity are remembered. “Forget controller” allows selecting another controller. With multiple controllers attached, the first supported device in USB serial/path order is selected; disconnect the others to choose a specific one.
+The shared manual value, both curves, and the first verified controller identity are remembered. “Forget controller” allows selecting another controller. With multiple controllers attached, the first supported device in USB serial/path order is selected; disconnect the others to choose a specific one.
 
 Read-only sensor diagnostics, without opening a serial port:
 
@@ -60,11 +60,11 @@ The script emits UF2 files under `dist/firmware/<variant>/`. Hold BOOTSEL while 
 
 ## Control behavior
 
-- **Internal fans:** independently normalizes each internal fan from its own minimum to maximum RPM, then uses the larger demand. At or below the minimum, demand is zero. This measures fan demand, not CPU load.
-- **Temperature:** uses the hotter of the two candidate CPU/GPU readings, a configurable linear curve, and 3°C start/stop hysteresis. Verify the displayed SMC keys on your Mac first.
-- **Fans + temperature:** uses the larger of internal fan demand and temperature demand.
+- **Internal fans:** independently normalizes each internal fan from its own minimum to maximum RPM, then maps the larger demand through the internal-fan curve. At or below the minimum, demand is zero. This measures fan demand, not CPU load.
+- **Temperature:** uses the hotter of the two candidate CPU/GPU readings, its curve, and 3°C start/stop hysteresis below the curve’s first nonzero point. Verify the displayed SMC keys on your Mac first.
+- **Fans + temperature:** uses the larger of both curve outputs.
 - **Manual:** directly requests one shared PWM percentage.
-- The automatic ratio ranges from 0–200%. Missing, invalid, or stale required automatic inputs request **100% on both fans, overriding the ratio**. The master enable switch still requests zero. Manual mode does not require sensors.
+- Curves map input to 0–100% output with 2–6 points, linear between points; output never decreases as input rises. Missing, invalid, or stale required automatic inputs request **100% on both fans, overriding the curves**. The master enable switch still requests zero. Manual mode does not require sensors.
 - Firmware enforces a configurable 30% minimum on nonzero requests, applies a 750ms full-speed startup boost, and ramps toward the target. Applied PWM can therefore differ from the app target.
 - No detected tach motion for approximately 3–4 seconds latches the affected fan's tach/stall fault and forces the shared output to **100%**, preserving the healthy fan's cooling. Set the shared target to zero to clear both latches. Missing tach wiring also triggers this fault; the controller expects two pulses per revolution.
 - Commands are sent at least once per second while connected. No fresh command acknowledgements for three seconds clears online telemetry and reconnects. Five seconds without a newer valid command requests the shared output off immediately. The hardware watchdog resets a hung firmware loop after two seconds.
@@ -82,4 +82,4 @@ The shared PWM driver is a generic transistor interface. Check waveform edges an
 - `Sources/SMCBridge/`: read-only SMC access and USB serial enumeration/configuration.
 - `firmware/dual_fan_controller/`: Arduino sketch and portable controller logic.
 - `Tests/`: production-policy, PTY serial integration, firmware state-machine and framing tests. The test script works with Command Line Tools alone, without XCTest.
-- [Protocol](docs/protocol.md), [validation](docs/validation.md), and [original supplied design](docs/original-design.md). The original is retained as historical input; use the current wiring guides and source files to build. Protocol 2 and the current schematics replace the earlier independent-output design. Existing two-slider settings migrate to the larger previous ratio/manual value, and enable remains off at launch.
+- [Protocol](docs/protocol.md), [validation](docs/validation.md), and [original supplied design](docs/original-design.md). The original is retained as historical input; use the current wiring guides and source files to build. Protocol 2 and the current schematics replace the earlier independent-output design. Existing two-slider settings migrate to the larger previous ratio/manual value; a saved ratio and temperature thresholds become equivalent curves. Enable remains off at launch.

@@ -3,41 +3,95 @@ import Foundation
 enum ControlMode: String, Codable, CaseIterable {
     case rpm = "Internal fans", temperature = "Temperature", hybrid = "Fans + temperature", manual = "Manual"
 }
+struct CurvePoint: Codable, Equatable {
+    var x: Double, y: Double
+    init(_ x: Double, _ y: Double) { self.x = x; self.y = y }
+}
+enum CurveKind: CaseIterable {
+    case fans, temperature
+    /// Input range: internal fan demand in percent, or the hotter sensor in °C.
+    var domain: ClosedRange<Double> { self == .fans ? 0...100 : 30...110 }
+}
+/// Piecewise-linear output curve, in percent. Inputs left of the first point use its
+/// output, inputs right of the last point use the last output.
+struct FanCurve: Codable, Equatable {
+    static let pointLimit = 2...6
+    var points: [CurvePoint]
+    init(_ points: [CurvePoint]) { self.points = points }
+
+    /// Two points reproducing a linear ramp from 0% at `start` to 100% at `full`, scaled by `ratio`.
+    static func scaled(from start: Double, to full: Double, ratio: Double) -> FanCurve {
+        ratio > 1 ? FanCurve([CurvePoint(start, 0), CurvePoint(start + (full - start) / ratio, 100)])
+                  : FanCurve([CurvePoint(start, 0), CurvePoint(full, 100 * ratio)])
+    }
+    func output(at x: Double) -> Double {
+        guard let first = points.first, let last = points.last, x.isFinite else { return 100 }
+        if x <= first.x { return first.y }
+        for (a, b) in zip(points, points.dropFirst()) where x <= b.x {
+            return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)
+        }
+        return last.y
+    }
+    /// Lowest input above which output is nonzero; nil when the curve is zero everywhere.
+    var onset: Double? {
+        guard let first = points.first else { return nil }
+        if first.y > 0 { return -.infinity }
+        return zip(points, points.dropFirst()).first { $0.1.y > 0 }?.0.x
+    }
+    /// Keeps finite points inside the domain, at least 1 unit apart, with output never decreasing.
+    mutating func sanitize(in domain: ClosedRange<Double>, fallback: FanCurve) {
+        var result: [CurvePoint] = []
+        let sorted = points.filter { $0.x.isFinite && $0.y.isFinite }
+            .map { CurvePoint(bounded($0.x, domain, fallback: domain.lowerBound), bounded($0.y, 0...100, fallback: 100)) }
+            .sorted { $0.x < $1.x }
+        for point in sorted where result.count < Self.pointLimit.upperBound {
+            if let last = result.last {
+                if point.x - last.x < 1 { continue }
+                result.append(CurvePoint(point.x, max(point.y, last.y)))
+            } else { result.append(point) }
+        }
+        points = result.count >= Self.pointLimit.lowerBound ? result : fallback.points
+    }
+}
 struct Settings: Codable {
+    static let defaultFanCurve = FanCurve.scaled(from: 0, to: 100, ratio: 1)
+    static let defaultTemperatureCurve = FanCurve.scaled(from: 50, to: 85, ratio: 1)
     var enabled = false
     var mode = ControlMode.rpm
-    var ratio = 1.0
     var manual = 50.0
-    var startTemperature = 50.0, fullTemperature = 85.0
+    var fanCurve = Settings.defaultFanCurve
+    var temperatureCurve = Settings.defaultTemperatureCurve
     var rememberedDevice: String? = nil
 
     init() {}
     enum CodingKeys: String, CodingKey {
-        case enabled, mode, ratio, manual, startTemperature, fullTemperature, rememberedDevice
+        case enabled, mode, manual, fanCurve, temperatureCurve, rememberedDevice
     }
-    private enum LegacyKeys: String, CodingKey { case ratio1, ratio2, manual1, manual2 }
+    private enum LegacyKeys: String, CodingKey { case ratio, ratio1, ratio2, manual1, manual2, startTemperature, fullTemperature }
     init(from decoder: Decoder) throws {
         self.init()
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let legacy = try decoder.container(keyedBy: LegacyKeys.self)
         enabled = try values.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
         mode = try values.decodeIfPresent(ControlMode.self, forKey: .mode) ?? .rpm
-        ratio = try values.decodeIfPresent(Double.self, forKey: .ratio) ?? max(
-            legacy.decodeIfPresent(Double.self, forKey: .ratio1) ?? 1,
-            legacy.decodeIfPresent(Double.self, forKey: .ratio2) ?? 1)
         manual = try values.decodeIfPresent(Double.self, forKey: .manual) ?? max(
             legacy.decodeIfPresent(Double.self, forKey: .manual1) ?? 50,
             legacy.decodeIfPresent(Double.self, forKey: .manual2) ?? 50)
-        startTemperature = try values.decodeIfPresent(Double.self, forKey: .startTemperature) ?? 50
-        fullTemperature = try values.decodeIfPresent(Double.self, forKey: .fullTemperature) ?? 85
+        // Settings without curves carry a ratio and temperature thresholds; convert them to equivalent curves.
+        let ratio = bounded(try legacy.decodeIfPresent(Double.self, forKey: .ratio) ?? max(
+            legacy.decodeIfPresent(Double.self, forKey: .ratio1) ?? 1,
+            legacy.decodeIfPresent(Double.self, forKey: .ratio2) ?? 1), 0...2, fallback: 1)
+        let start = bounded(try legacy.decodeIfPresent(Double.self, forKey: .startTemperature) ?? 50, 30...80, fallback: 50)
+        let full = bounded(try legacy.decodeIfPresent(Double.self, forKey: .fullTemperature) ?? 85, (start + 5)...110, fallback: 85)
+        fanCurve = try values.decodeIfPresent(FanCurve.self, forKey: .fanCurve) ?? .scaled(from: 0, to: 100, ratio: ratio)
+        temperatureCurve = try values.decodeIfPresent(FanCurve.self, forKey: .temperatureCurve) ?? .scaled(from: start, to: full, ratio: ratio)
         rememberedDevice = try values.decodeIfPresent(String.self, forKey: .rememberedDevice)
     }
 
     mutating func sanitize() {
-        ratio = bounded(ratio, 0...2, fallback: 1)
         manual = bounded(manual, 0...100, fallback: 50)
-        startTemperature = bounded(startTemperature, 30...80, fallback: 50)
-        fullTemperature = bounded(fullTemperature, (startTemperature + 5)...110, fallback: 85)
+        fanCurve.sanitize(in: CurveKind.fans.domain, fallback: Self.defaultFanCurve)
+        temperatureCurve.sanitize(in: CurveKind.temperature.domain, fallback: Self.defaultTemperatureCurve)
     }
     static func load(_ defaults: UserDefaults = .standard) -> Settings {
         var value = defaults.data(forKey: "settings").flatMap { try? JSONDecoder().decode(Settings.self, from: $0) } ?? Settings()
@@ -92,25 +146,25 @@ struct Policy {
         switch settings.mode {
         case .rpm:
             guard let demand = sensors.fanDemand else { return fallback("Internal fan data unavailable") }
-            base = demand
+            base = settings.fanCurve.output(at: demand * 100) / 100
         case .temperature, .hybrid:
             guard let cpu = sensors.cpu, let gpu = sensors.gpu, cpu.isFinite, gpu.isFinite,
                   (0..<125).contains(cpu), (0..<125).contains(gpu) else {
                 return fallback("Temperature data unavailable")
             }
-            let temperature = max(cpu, gpu)
-            if temperature >= settings.startTemperature { temperatureRunning = true }
-            if temperature <= settings.startTemperature - 3 { temperatureRunning = false }
-            base = temperatureRunning ? max(0.01, bounded(
-                (temperature - settings.startTemperature) / (settings.fullTemperature - settings.startTemperature),
-                0...1, fallback: 1)) : 0
+            let temperature = max(cpu, gpu), curve = settings.temperatureCurve
+            if let onset = curve.onset {
+                if temperature >= onset { temperatureRunning = true }
+                if temperature <= onset - 3 { temperatureRunning = false }
+            } else { temperatureRunning = false }
+            base = temperatureRunning ? max(0.01, curve.output(at: temperature) / 100) : 0
             if settings.mode == .hybrid {
                 guard let demand = sensors.fanDemand else { return fallback("Internal fan data unavailable") }
-                base = max(base, demand)
+                base = max(base, settings.fanCurve.output(at: demand * 100) / 100)
             }
         case .manual: preconditionFailure("Handled above")
         }
-        return Target(pwm: byte(base * settings.ratio), reason: settings.mode.rawValue)
+        return Target(pwm: byte(base), reason: settings.mode.rawValue)
     }
     private func fallback(_ reason: String) -> Target {
         Target(pwm: 255, reason: "Fallback: \(reason); both fans 100%")

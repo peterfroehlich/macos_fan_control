@@ -3,7 +3,7 @@ import SwiftUI
 
 struct FanPopover: View {
     @ObservedObject var model: FanViewModel
-    @ViewState private var configurationPresented = false
+    let openConfiguration: () -> Void
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
     private var telemetry: Telemetry? { model.snapshot.online ? model.snapshot.telemetry : nil }
@@ -76,19 +76,16 @@ struct FanPopover: View {
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 9))
                     .accessibilityLabel("Control mode: \(model.settings.mode.rawValue)")
-                Button { configurationPresented.toggle() } label: {
+                Button(action: openConfiguration) {
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 24))
                         .frame(width: 44, height: 44)
-                        .background(Color.primary.opacity(configurationPresented ? 0.14 : 0.07), in: RoundedRectangle(cornerRadius: 10))
+                        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
                         .contentShape(RoundedRectangle(cornerRadius: 10))
                 }
                 .buttonStyle(.plain)
                 .help("Configuration")
                 .accessibilityLabel("Configuration")
-                .popover(isPresented: $configurationPresented, arrowEdge: .leading) {
-                    ConfigurationView(model: model)
-                }
             }
         }
         .padding(20)
