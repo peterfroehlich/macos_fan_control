@@ -9,9 +9,8 @@ struct CurveEditor: View {
     @ViewState private var selected = 0
 
     private static let size = CGSize(width: 500, height: 230)
-    private static let plot = CGRect(x: 36, y: 8, width: 454, height: 196)
-    /// Firmware raises any nonzero request below this to this value.
-    private static let firmwareFloor = 30.0
+    private static let plot = CGRect(x: 36, y: 8, width: 440, height: 196)
+    private static let floor = FanCurve.minimumOutput
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -28,7 +27,7 @@ struct CurveEditor: View {
 
             HStack {
                 if let now {
-                    Label("Now \(format(now)) → \(effective(curve.output(at: now)))%", systemImage: "circle.fill")
+                    Label("Now \(format(now)) → \(describe(curve.output(at: now)))", systemImage: "circle.fill")
                         .labelStyle(NowLabelStyle())
                 } else {
                     Text("Now: input unavailable").foregroundStyle(.secondary)
@@ -46,7 +45,7 @@ struct CurveEditor: View {
                 }
             }
 
-            Text("Drag a point, or select it and use the arrow keys. Double-click to add a point (up to \(FanCurve.pointLimit.upperBound)); right-click a point to remove it. Output never drops as the input rises.\(kind == .temperature ? " Temperature keeps 3 °C hysteresis." : "")")
+            Text("Drag a point, or select it and use the arrow keys. Double-click to add a point (up to \(FanCurve.pointLimit.upperBound)); right-click a point to remove it. Left of the first point both fans are off; once running, the firmware minimum is \(Int(Self.floor))%.\(kind == .temperature ? " Temperature keeps 3 °C hysteresis." : "")")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -91,30 +90,30 @@ struct CurveEditor: View {
 
     private func draw(in context: inout GraphicsContext) {
         let plot = Self.plot
-        let floorTop = y(Self.firmwareFloor)
-        context.fill(Path(CGRect(x: plot.minX, y: floorTop, width: plot.width, height: plot.maxY - floorTop)),
-                     with: .color(.orange.opacity(0.10)))
-        context.draw(Text("Firmware minimum \(Int(Self.firmwareFloor))%").font(.caption2).foregroundColor(.orange),
-                     at: CGPoint(x: plot.minX + 6, y: plot.maxY - 6), anchor: .bottomLeading)
-
+        let offEdge = x(curve.onset)
+        if offEdge > plot.minX {
+            context.fill(Path(CGRect(x: plot.minX, y: plot.minY, width: offEdge - plot.minX, height: plot.height)),
+                         with: .color(.primary.opacity(0.06)))
+            context.draw(Text("Off").font(.caption2).foregroundColor(.secondary),
+                         at: CGPoint(x: (plot.minX + offEdge) / 2, y: plot.maxY - 6), anchor: .bottom)
+        }
         var grid = Path()
         for tick in kind.ticks { grid.move(to: CGPoint(x: x(tick), y: plot.minY)); grid.addLine(to: CGPoint(x: x(tick), y: plot.maxY)) }
-        for level in stride(from: 0.0, through: 100, by: 25) { grid.move(to: CGPoint(x: plot.minX, y: y(level))); grid.addLine(to: CGPoint(x: plot.maxX, y: y(level))) }
+        for level in Self.levels { grid.move(to: CGPoint(x: plot.minX, y: y(level))); grid.addLine(to: CGPoint(x: plot.maxX, y: y(level))) }
         context.stroke(grid, with: .color(.primary.opacity(0.12)), lineWidth: 1)
         for tick in kind.ticks {
             context.draw(Text(kind == .fans ? "\(Int(tick))%" : "\(Int(tick))°").font(.caption2).foregroundColor(.secondary),
                          at: CGPoint(x: x(tick), y: plot.maxY + 4), anchor: .top)
         }
-        for level in [0.0, 50, 100] {
+        for level in Self.levels {
             context.draw(Text("\(Int(level))%").font(.caption2).foregroundColor(.secondary),
                          at: CGPoint(x: plot.minX - 6, y: y(level)), anchor: .trailing)
         }
 
-        let vertices = [CGPoint(x: plot.minX, y: y(curve.points[0].y))] + curve.points.map(position)
-            + [CGPoint(x: plot.maxX, y: y(curve.points[curve.points.count - 1].y))]
+        let vertices = curve.points.map(position) + [CGPoint(x: plot.maxX, y: y(curve.points[curve.points.count - 1].y))]
         var line = Path(); line.addLines(vertices)
         var area = line
-        area.addLine(to: CGPoint(x: plot.maxX, y: plot.maxY)); area.addLine(to: CGPoint(x: plot.minX, y: plot.maxY)); area.closeSubpath()
+        area.addLine(to: CGPoint(x: plot.maxX, y: plot.maxY)); area.addLine(to: CGPoint(x: offEdge, y: plot.maxY)); area.closeSubpath()
         context.fill(area, with: .color(.accentColor.opacity(0.18)))
         context.stroke(line, with: .color(.accentColor), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
 
@@ -122,7 +121,8 @@ struct CurveEditor: View {
             var marker = Path()
             marker.move(to: CGPoint(x: x(now), y: plot.minY)); marker.addLine(to: CGPoint(x: x(now), y: plot.maxY))
             context.stroke(marker, with: .color(.orange), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-            let dot = CGPoint(x: x(now), y: y(curve.output(at: now)))
+            let output = curve.output(at: now)
+            let dot = CGPoint(x: x(now), y: output > 0 ? y(output) : plot.maxY)
             context.fill(Path(ellipseIn: CGRect(x: dot.x - 5, y: dot.y - 5, width: 10, height: 10)), with: .color(.orange))
         }
     }
@@ -131,7 +131,7 @@ struct CurveEditor: View {
         var points = curve.points
         let lower = index == 0 ? kind.domain.lowerBound : points[index - 1].x + 1
         let upper = index == points.count - 1 ? kind.domain.upperBound : points[index + 1].x - 1
-        points[index] = CurvePoint(min(upper, max(lower, target.x)).rounded(), min(100, max(0, target.y)).rounded())
+        points[index] = CurvePoint(min(upper, max(lower, target.x)).rounded(), min(100, max(Self.floor, target.y)).rounded())
         curve.points = points
     }
     private func add(at location: CGPoint) {
@@ -153,18 +153,17 @@ struct CurveEditor: View {
     private func x(_ input: Double) -> CGFloat {
         Self.plot.minX + (input - kind.domain.lowerBound) / (kind.domain.upperBound - kind.domain.lowerBound) * Self.plot.width
     }
-    private func y(_ output: Double) -> CGFloat { Self.plot.maxY - output / 100 * Self.plot.height }
+    private static let levels = [30.0, 50, 75, 100]
+    /// Vertical axis covers the running range, from the firmware minimum to 100%.
+    private func y(_ output: Double) -> CGFloat { Self.plot.maxY - (output - Self.floor) / (100 - Self.floor) * Self.plot.height }
     private func position(_ point: CurvePoint) -> CGPoint { CGPoint(x: x(point.x), y: y(point.y)) }
     private func value(at location: CGPoint) -> CurvePoint {
         let span = kind.domain.upperBound - kind.domain.lowerBound
         return CurvePoint(kind.domain.lowerBound + (location.x - Self.plot.minX) / Self.plot.width * span,
-                          (Self.plot.maxY - location.y) / Self.plot.height * 100)
+                          Self.floor + (Self.plot.maxY - location.y) / Self.plot.height * (100 - Self.floor))
     }
     private func format(_ input: Double) -> String { kind == .fans ? "\(Int(input.rounded()))%" : "\(Int(input.rounded())) °C" }
-    private func effective(_ output: Double) -> Int {
-        let value = Int(output.rounded())
-        return value > 0 && Double(value) < Self.firmwareFloor ? Int(Self.firmwareFloor) : value
-    }
+    private func describe(_ output: Double) -> String { output > 0 ? "\(Int(output.rounded()))%" : "Off" }
 }
 
 private struct NowLabelStyle: LabelStyle {
@@ -182,12 +181,12 @@ extension CurveKind {
     var ticks: [Double] { self == .fans ? [0, 25, 50, 75, 100] : [30, 50, 70, 90, 110] }
     var presets: [(name: String, curve: FanCurve)] {
         let points: [(String, [(Double, Double)])] = self == .fans
-            ? [("Quiet", [(0, 0), (40, 30), (75, 55), (100, 80)]),
-               ("Balanced", [(0, 0), (30, 35), (65, 65), (100, 100)]),
-               ("Cool", [(0, 30), (25, 55), (55, 85), (100, 100)])]
-            : [("Quiet", [(50, 0), (62, 30), (80, 60), (95, 100)]),
-               ("Balanced", [(45, 0), (55, 35), (72, 65), (88, 100)]),
-               ("Cool", [(40, 30), (50, 50), (65, 85), (80, 100)])]
+            ? [("Quiet", [(10, 30), (50, 35), (80, 55), (100, 80)]),
+               ("Balanced", [(1, 30), (30, 35), (65, 65), (100, 100)]),
+               ("Cool", [(0, 40), (25, 55), (55, 85), (100, 100)])]
+            : [("Quiet", [(55, 30), (65, 35), (80, 60), (95, 100)]),
+               ("Balanced", [(45, 30), (55, 40), (72, 65), (88, 100)]),
+               ("Cool", [(40, 40), (50, 55), (65, 85), (80, 100)])]
         return points.map { ($0.0, FanCurve($0.1.map { CurvePoint($0.0, $0.1) })) }
     }
 }

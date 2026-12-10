@@ -9,9 +9,11 @@ final class ControlTests {
     }
     func testFanNormalizationAndCurve() {
         var policy = Policy(), settings = Settings()
-        settings.enabled = true; settings.fanCurve = FanCurve([CurvePoint(0, 0), CurvePoint(100, 50)])
+        settings.enabled = true; settings.fanCurve = FanCurve([CurvePoint(0, 30), CurvePoint(100, 50)])
         let output = policy.target(settings: settings, sensors: sensors, now: 11)
-        expectEqual(output.pwm, 64)
+        expectEqual(output.pwm, 102)
+        settings.fanCurve = FanCurve([CurvePoint(60, 30), CurvePoint(100, 50)])
+        expectEqual(policy.target(settings: settings, sensors: sensors, now: 11).pwm, 0)
         var input = sensors
         input.fans[1].rpm = 3500
         expectEqual(input.fanDemand, 0.75)
@@ -57,11 +59,12 @@ final class ControlTests {
         input.gpu = nil
         expectEqual(policy.target(settings: settings, sensors: input, now: 11).pwm, 255)
     }
-    func testSettingsLoadNeverAutomaticallyEnablesFans() throws {
+    func testSettingsLoadKeepsEnabledSwitch() throws {
         let name = "MacFanBar.tests.\(UUID().uuidString)"
         let defaults = try unwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        var settings = Settings(); settings.enabled = true
+        expectTrue(Settings.load(defaults).enabled)
+        var settings = Settings(); settings.enabled = false
         settings.fanCurve = FanCurve([CurvePoint(0, 0), CurvePoint(100, 900)])
         defaults.set(try JSONEncoder().encode(settings), forKey: "settings")
         let restored = Settings.load(defaults)
@@ -77,26 +80,30 @@ final class ControlTests {
         // Ratio and temperature thresholds become equivalent curves.
         let ratioData = Data(#"{"ratio":0.5,"startTemperature":40,"fullTemperature":60}"#.utf8)
         let curves = try JSONDecoder().decode(Settings.self, from: ratioData)
-        expectEqual(curves.fanCurve.output(at: 50), 25)
-        expectEqual(curves.temperatureCurve.output(at: 50), 25); expectEqual(curves.temperatureCurve.onset, 40)
+        expectEqual(curves.fanCurve.output(at: 0), 0); expectEqual(curves.fanCurve.output(at: 50), 30)
+        expectEqual(curves.fanCurve.output(at: 100), 50)
+        expectEqual(curves.temperatureCurve.output(at: 39), 0); expectEqual(curves.temperatureCurve.output(at: 56), 40)
+        expectEqual(curves.temperatureCurve.onset, 40)
     }
     func testCurveSanitizeAndOnset() {
         var curve = FanCurve([CurvePoint(.nan, 10), CurvePoint(60, 20), CurvePoint(20, 50), CurvePoint(60.5, 90), CurvePoint(200, 70)])
         curve.sanitize(in: 0...100, fallback: Settings.defaultFanCurve)
         expectEqual(curve.points, [CurvePoint(20, 50), CurvePoint(60, 50), CurvePoint(100, 70)])
-        expectEqual(curve.output(at: 0), 50); expectEqual(curve.output(at: 80), 60)
-        expectEqual(curve.onset, -.infinity)
+        expectEqual(curve.output(at: 19), 0); expectEqual(curve.output(at: 20), 50); expectEqual(curve.output(at: 80), 60)
+        expectEqual(curve.onset, 20)
+        var low = FanCurve([CurvePoint(10, 0), CurvePoint(50, 20)])
+        low.sanitize(in: 0...100, fallback: Settings.defaultFanCurve)
+        expectEqual(low.points, [CurvePoint(10, 30), CurvePoint(50, 30)])
         var single = FanCurve([CurvePoint(10, 10)])
         single.sanitize(in: 0...100, fallback: Settings.defaultFanCurve)
         expectEqual(single, Settings.defaultFanCurve)
-        expectNil(FanCurve([CurvePoint(30, 0), CurvePoint(90, 0)]).onset)
         var policy = Policy(), settings = Settings(), input = sensors
         settings.enabled = true; settings.mode = .temperature
-        settings.temperatureCurve = FanCurve([CurvePoint(40, 0), CurvePoint(60, 0), CurvePoint(80, 100)])
+        settings.temperatureCurve = FanCurve([CurvePoint(60, 30), CurvePoint(80, 100)])
         input.cpu = 61; input.gpu = 40
         expectGreater(policy.target(settings: settings, sensors: input, now: 11).pwm, 0)
         input.cpu = 58
-        expectGreater(policy.target(settings: settings, sensors: input, now: 11).pwm, 0)
+        expectEqual(policy.target(settings: settings, sensors: input, now: 11).pwm, 77)
         input.cpu = 57
         expectEqual(policy.target(settings: settings, sensors: input, now: 11).pwm, 0)
     }
@@ -151,7 +158,7 @@ enum TestRunner {
         tests.testManualClampsNonfiniteAndDoesNotNeedSensors()
         tests.testValidStoppedFanAndOneFanMachine()
         tests.testTemperatureHysteresisAndHybridDemand()
-        try tests.testSettingsLoadNeverAutomaticallyEnablesFans()
+        try tests.testSettingsLoadKeepsEnabledSwitch()
         try tests.testLegacySettingsMigration()
         tests.testCurveSanitizeAndOnset()
         try tests.testStrictProtocolAndCapabilities()

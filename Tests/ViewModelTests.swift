@@ -11,7 +11,7 @@ func viewModelTests() throws {
         setEnabled: { _ in },
         openSettings: {}
     ))
-    expectFalse(model.settings.enabled)
+    expectTrue(model.settings.enabled)
     expectFalse(model.launchAtLogin)
 
     // A real first connection stores the controller ID through the settings setter.
@@ -30,7 +30,7 @@ func viewModelTests() throws {
     expectEqual(titleUpdates, 1)
     let saved = try JSONDecoder().decode(Settings.self, from: unwrap(defaults.data(forKey: "settings")))
     expectEqual(saved.rememberedDevice, connected.deviceID)
-    expectFalse(saved.enabled)
+    expectTrue(saved.enabled)
 
     // UI bindings also modify nested settings through the same setter.
     var notifications = 0
@@ -48,7 +48,7 @@ func viewModelTests() throws {
     expectEqual(notifications, notificationsBeforeIdle)
     expectEqual(titleUpdates, 1)
     expectEqual(model.settings.rememberedDevice, connected.deviceID)
-    expectFalse(model.settings.enabled)
+    expectTrue(model.settings.enabled)
     withExtendedLifetime(observation) {}
 
     // Start at login reflects OS registration state, approval status, and errors.
