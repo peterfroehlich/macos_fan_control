@@ -105,8 +105,8 @@ MacMetrics smc_read_metrics(void) {
         snprintf(key, sizeof(key), "F%dMx", i); metrics.fans[i].maximum = read_value(key);
     }
     // Candidate keys, not a universal model-specific sensor mapping. Expose the chosen key.
-    const char *cpu[] = {"TC0P", "TC0E", "TC0D", "Tp09", "Tp0T", "Tp01", "Tp05", NULL};
-    const char *gpu[] = {"TG0P", "TG0D", "TG0E", "Tg05", "Tg0D", "Tg0f", "Tg0P", NULL};
+    const char *cpu[] = {"TCMb", "TC0P", "TC0E", "TC0D", "Tp09", "Tp0T", "Tp01", "Tp05", "Tp00", "Tp04", NULL};
+    const char *gpu[] = {"TG0P", "TG0D", "TG0E", "Tg05", "Tg0D", "Tg0f", "Tg0P", "Tg0C", "Tg08", NULL};
     metrics.cpuTemp = temperature(cpu, cached_cpu_key, metrics.cpuKey);
     metrics.gpuTemp = temperature(gpu, cached_gpu_key, metrics.gpuKey);
     return metrics;
