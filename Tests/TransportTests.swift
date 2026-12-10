@@ -65,6 +65,7 @@ func transportTests() throws {
     let fake = try FakeController()
     defer { fake.shutdown() }
     var settings = Settings(); settings.enabled = true; settings.mode = .rpm
+    settings.fanCurve = FanCurve([CurvePoint(0, 0), CurvePoint(100, 100)])
     var writes = 0
     let service = ControllerService(settings: settings, candidates: { [Candidate(path: fake.path)] },
         writePort: { fd, bytes in

@@ -12,41 +12,50 @@ enum CurveKind: CaseIterable {
     /// Input range: internal fan demand in percent, or the hotter sensor in °C.
     var domain: ClosedRange<Double> { self == .fans ? 0...100 : 30...110 }
 }
-/// Piecewise-linear output curve, in percent. Both fans are off left of the first point;
-/// right of the last point the last output holds.
+/// Piecewise-linear output curve, in percent. Left of the first point its output holds; right of
+/// the last point the last output holds. Output below the firmware minimum means off.
 struct FanCurve: Codable, Equatable {
     static let pointLimit = 2...6
-    /// Firmware raises any nonzero request below this, so a running fan never gets less.
+    /// Firmware raises any nonzero request below this, so lower curve values turn the fans off.
     static let minimumOutput = 30.0
     var points: [CurvePoint]
     init(_ points: [CurvePoint]) { self.points = points }
 
     /// Reproduces `ratio` × a linear ramp from 0% at `start` to 100% at `full`, after the firmware
-    /// minimum: off below `onset`, then the minimum until the ramp passes it.
-    static func scaled(from start: Double, to full: Double, ratio: Double, onset: Double? = nil) -> FanCurve {
-        let first = onset ?? start, span = full - start
-        guard ratio * 100 > minimumOutput else { return FanCurve([CurvePoint(first, minimumOutput), CurvePoint(full, minimumOutput)]) }
-        let peak = min(100, ratio * 100)
-        return FanCurve([CurvePoint(first, minimumOutput),
-                         CurvePoint(start + span * minimumOutput / (ratio * 100), minimumOutput),
-                         CurvePoint(start + span * peak / (ratio * 100), peak)])
+    /// minimum: off at `start`, the minimum just above it, then the ramp.
+    static func scaled(from start: Double, to full: Double, ratio: Double) -> FanCurve {
+        guard ratio > 0 else { return FanCurve([CurvePoint(start, 0), CurvePoint(full, 0)]) }
+        let peak = max(minimumOutput, min(100, ratio * 100))
+        let top = max(start + 2, start + (full - start) * peak / (ratio * 100))
+        return FanCurve([CurvePoint(start, 0), CurvePoint(start + 1, minimumOutput), CurvePoint(top, peak)])
     }
-    /// Output for `x`; 0 means off.
-    func output(at x: Double) -> Double {
+    /// Interpolated curve value for `x`, before the off cutoff.
+    func value(at x: Double) -> Double {
         guard let first = points.first, let last = points.last, x.isFinite else { return 100 }
-        if x < first.x { return 0 }
+        if x <= first.x { return first.y }
         for (a, b) in zip(points, points.dropFirst()) where x <= b.x {
             return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)
         }
         return last.y
     }
-    /// Lowest input at which the fans run.
-    var onset: Double { points.first?.x ?? 0 }
+    /// Requested output for `x`; 0 means off.
+    func output(at x: Double) -> Double {
+        let value = value(at: x)
+        return value >= Self.minimumOutput ? value : 0
+    }
+    /// Lowest input at which the fans run; nil when they never do.
+    var onset: Double? {
+        guard let first = points.first else { return nil }
+        if first.y >= Self.minimumOutput { return -.infinity }
+        guard let (a, b) = zip(points, points.dropFirst()).first(where: { $0.1.y >= Self.minimumOutput }).map({ ($0.0, $0.1) })
+        else { return nil }
+        return a.x + (Self.minimumOutput - a.y) / (b.y - a.y) * (b.x - a.x)
+    }
     /// Keeps finite points inside the domain, at least 1 unit apart, with output never decreasing.
     mutating func sanitize(in domain: ClosedRange<Double>, fallback: FanCurve) {
         var result: [CurvePoint] = []
         let sorted = points.filter { $0.x.isFinite && $0.y.isFinite }
-            .map { CurvePoint(bounded($0.x, domain, fallback: domain.lowerBound), bounded($0.y, Self.minimumOutput...100, fallback: 100)) }
+            .map { CurvePoint(bounded($0.x, domain, fallback: domain.lowerBound), bounded($0.y, 0...100, fallback: 100)) }
             .sorted { $0.x < $1.x }
         for point in sorted where result.count < Self.pointLimit.upperBound {
             if let last = result.last {
@@ -58,7 +67,8 @@ struct FanCurve: Codable, Equatable {
     }
 }
 struct Settings: Codable {
-    static let defaultFanCurve = FanCurve.scaled(from: 0, to: 100, ratio: 1, onset: 1)
+    /// Internal fans rarely exceed 60% of their range, so full output arrives there.
+    static let defaultFanCurve = FanCurve([CurvePoint(0, 0), CurvePoint(1, 30), CurvePoint(60, 100)])
     static let defaultTemperatureCurve = FanCurve.scaled(from: 50, to: 85, ratio: 1)
     var enabled = true
     var mode = ControlMode.rpm
@@ -87,7 +97,7 @@ struct Settings: Codable {
             legacy.decodeIfPresent(Double.self, forKey: .ratio2) ?? 1), 0...2, fallback: 1)
         let start = bounded(try legacy.decodeIfPresent(Double.self, forKey: .startTemperature) ?? 50, 30...80, fallback: 50)
         let full = bounded(try legacy.decodeIfPresent(Double.self, forKey: .fullTemperature) ?? 85, (start + 5)...110, fallback: 85)
-        fanCurve = try values.decodeIfPresent(FanCurve.self, forKey: .fanCurve) ?? .scaled(from: 0, to: 100, ratio: ratio, onset: 1)
+        fanCurve = try values.decodeIfPresent(FanCurve.self, forKey: .fanCurve) ?? .scaled(from: 0, to: 100, ratio: ratio)
         temperatureCurve = try values.decodeIfPresent(FanCurve.self, forKey: .temperatureCurve) ?? .scaled(from: start, to: full, ratio: ratio)
         rememberedDevice = try values.decodeIfPresent(String.self, forKey: .rememberedDevice)
     }
@@ -156,10 +166,12 @@ struct Policy {
                 return fallback("Temperature data unavailable")
             }
             let temperature = max(cpu, gpu), curve = settings.temperatureCurve
-            if temperature >= curve.onset { temperatureRunning = true }
-            if temperature <= curve.onset - 3 { temperatureRunning = false }
-            // Within the hysteresis band the fans keep the first point's output.
-            base = temperatureRunning ? curve.output(at: max(temperature, curve.onset)) / 100 : 0
+            if let onset = curve.onset {
+                if temperature >= onset { temperatureRunning = true }
+                if temperature <= onset - 3 { temperatureRunning = false }
+            } else { temperatureRunning = false }
+            // Within the hysteresis band the fans keep the firmware minimum.
+            base = temperatureRunning ? max(FanCurve.minimumOutput, curve.output(at: temperature)) / 100 : 0
             if settings.mode == .hybrid {
                 guard let demand = sensors.fanDemand else { return fallback("Internal fan data unavailable") }
                 base = max(base, settings.fanCurve.output(at: demand * 100) / 100)

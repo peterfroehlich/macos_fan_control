@@ -31,7 +31,7 @@ struct ConfigurationView: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    Text("External fan output vs \(curveKind.axis). \(curveUsage)")
+                    Text(curveUsage)
                         .font(.callout).foregroundStyle(.secondary)
                     if curveKind == .fans {
                         CurveEditor(curve: $model.settings.fanCurve, kind: .fans,
